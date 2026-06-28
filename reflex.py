@@ -96,6 +96,9 @@ def prList(lst, sort=False):
 		print(i)
 
 
+# == [ junkyard ] ========================================================
+# sketches, concept, etc.
+
 def lensDict(d):
 	"""Converts a dictionary into a list, suitable for being used as a menu."""
 	i = 0
@@ -113,6 +116,11 @@ def prWalkable(w):
 		print(f"[{ansiBold(i)}] {row}")
 		i += 1
 
+
+# == [ REPL infrastructure ] =============================================
+# The final goal is to build some mc/fzf-like UI using Curses.
+# The REPL serves as a testbed for all the browsing and inspecting logic
+# and main UI/UX concepts before a Curses-based UI will be implementd.
 
 def counter(start):
 	"""Returns a counter function, """
