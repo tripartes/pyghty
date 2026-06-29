@@ -1,4 +1,8 @@
-# Let's pry open Python like it's 1980
+# Let's Pytalk like it's 1980
+_Pyghty_ is a universal browser for the Python 3.14 runtime, capable of
+browsing class hierarchy, class and object members and attributes, modules,
+data and container objects and more.
+
 
 ## Inspirations & Prior Art
 - Smalltalk-80 Programming Environment (well, obviously)
