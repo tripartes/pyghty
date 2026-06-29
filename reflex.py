@@ -46,7 +46,7 @@ def prAttr(o):
 	for i in dir(o):
 		at = getattr(o,i)
 		s = ""
-		if type(at) == type({}):
+		if isinstance(at, dict):
 			s = type(at)
 		elif type(at) == type([]):
 			s = type(at)
@@ -61,10 +61,12 @@ def prAttr(o):
 
 def prSubclasses(o):
 	"""Pretty prints all subclasses of a given class."""
-	for c in o.__subclasses__():
+	subclasses = o.__subclasses__()
+	subclasses.sort(key = lambda c: c.__name__)
+	for c in subclasses:
 		if c == type:
 			continue
-		print(f"{c} {type(c)} {c.__name__} {len(c.__subclasses__())}")
+		print(f"{ansiBold(c.__name__)} {c} {type(c)} {len(c.__subclasses__())}")
 
 
 # == [ data formatting & pretty printing ] ===============================
@@ -87,12 +89,7 @@ def prDict(d: dict):
 
 def prList(lst, sort=False):
 	"""Pretty printing for lists."""
-	if sort:
-		st = lst.copy()
-		st.sort()
-	else:
-		st = lst
-	for i in st:
+	for i in sorted(lst, key = lambda c: c.__name__) if sort else lst:
 		print(i)
 
 
@@ -115,6 +112,28 @@ def prWalkable(w):
 	for row in w:
 		print(f"[{ansiBold(i)}] {row}")
 		i += 1
+
+
+# == [ menu building functions ] =========================================
+
+def getSubclasses(o):
+	"""Builds a list of all subclasses of a given object to be used as a menu."""
+	subclasses = o.__subclasses__()
+	subclasses.sort(key = lambda c: c.__name__)
+	ret = [("Name","Class","MetaClass", "Subclasses")]
+	for c in subclasses:
+		if c == type: # type.__subclasses__() needs an argument
+			continue  # there might be some more types which do this as well
+		ret.append((c.__name__, c, type(c), len(c.__subclasses__())))
+	return ret
+
+
+def prSubclassesMenu(lst):
+	h = lst[0]
+	print(f"{ansiBold(h[0])} ** {ansiBold(h[1])} ** {ansiBold(h[2])} ** {ansiBold(h[3])}")
+	for i, (name, c, mc, subs) in enumerate(lst[1:], start=1):
+#		print(f"{i}: {ansiBold(row[0])} {row[1]} {row[2]} {row[3]}")
+		print(f"{i}: {ansiBold(name)} {c} {mc} {subs}")
 
 
 # == [ REPL infrastructure ] =============================================
@@ -142,3 +161,25 @@ def inLoop(promptFunc = lambda : "> ",doFunc = print):
 	except KeyboardInterrupt as e:
 		print()
 
+def browse(o):
+	"""Basic readline loop with prompt, passing the user-submitted line to doFunc()"""
+	currentObject = o
+	try:
+		while True:
+			scList = getSubclasses(currentObject)
+			prSubclassesMenu(scList)
+			i = input(f"({currentObject.__name__}) > ")
+			i = i.strip().lower()
+			if i == "q" or i == "quit" or i == "exit":
+				break
+			try:
+				rowNo = int(i)
+			except ValueError as e:
+				print(f"Enter row number to browse the class. ({e})")
+				continue
+			if rowNo < 1 or rowNo > len(scList):
+				print(f"Only {len(scList)} row(s) available.")
+				continue
+			currentObject = scList[rowNo][1]
+	except KeyboardInterrupt as e:
+		print()
