@@ -1,4 +1,15 @@
-Well
+# Let's pry open Python like it's 1980
+
+## Inspirations & Prior Art
+- Smalltalk-80 Programming Environment (well, obviously)
+- LISP REPL-based programming
+- moldable IDEs concept (based on Smalltalk, anyway)
+- Quake and Quake ][ integrated console (my OG eye-opener regards REPL-based coding)
+- static class and object browsers (Delphi, Visual Studio, Java IDEs etc.)
+- remote debuggers & and DAP (Debugger Adapter Protocol)
+- fzf (as a general "live filtering" tool)
+- 2-pane file "commanders" (Norton, Volkov, Midnight)
+
 
 Taken:
 Pynspector
@@ -14,6 +25,8 @@ Pyeye (Py-Eye ~ Popeye the Sailor)
 Pypey
 Pyorb (scrying orb)
 Pyball (crystall ball)
+Pye (eye)
+
 
 Available, but too close to taken:
 Pypeye
@@ -21,3 +34,4 @@ Pypeye
 
 Available:
 Pychavka (cos we tryin' to be funny)
+--> Pyghty ("Let's Python like it's 1980" - 1976)  (asi tohle)
