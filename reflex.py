@@ -1,5 +1,6 @@
 import types
 import inspect
+import subprocess
 
 typeAbbrevs = {
 	type: "T",
@@ -17,6 +18,7 @@ typeAbbrevs = {
 
 def wlpaste():
 	"""Returns system clipboard contents using wl-paste."""
+
 	p = subprocess.run('wl-paste', capture_output=True, encoding='utf-8')
 	if p.returncode != 0:
 		print()
@@ -27,20 +29,24 @@ def wlpaste():
 
 def wlcopy(s):
 	"""Saves s into the system clipboard using wl-copy."""
+
 	p = subprocess.run('wl-copy', input=s, capture_output=False, encoding='utf-8')
 	if p.returncode != 0:
 		print()
 		print(f"ERROR {p.returncode}")
 	return p.returncode
 
-def fzf(s,fzf_args=""):
+def fzf(fzf_in,*fzf_args):
 	"""Pipes contents of s to fzf and returns the selected item."""
-	fzf_cmd = "fzf" if fzf_args="" else "fzf "+fzf_args
-	print(f"RUN {fzf_cmd}")
-	p = subprocess.run(fzf_cmd,input=fzf_in, capture_output=True, encoding='utf-8')
+
+	try:
+		p = subprocess.run(["fzf",*fzf_args],input=fzf_in, capture_output=True, encoding='utf-8')
+	except Exception as e:
+		print(f"FAIL {e}")
+		return -1
 	if p.returncode != 0:
 		print()
-		print(f"ERROR {p.returncode}")
+		print(f"ERROR {p.returncode}")  # return 130 (SIGINT on Esc?
 		return p.returncode
 	return p.stdout
 
@@ -54,6 +60,7 @@ def cpsrc(o):
 
 def ansiBold(s):
 	"""Wraps a string in ANSI \"bold\" escape sequences."""
+
 	return f"\033[1m{(s)}\033[00m"
 
 
@@ -63,6 +70,7 @@ def ansiBold(s):
 
 def doc(o):
 	"""Prints object's docstring, if available."""
+
 	try:
 		print(o.__doc__)
 	except ArrtibuteError as e:
@@ -71,6 +79,7 @@ def doc(o):
 
 def src(o):
 	"""Prints object's source code, if available"""
+
 	try:
 		print(inspect.getsource(o))
 	except TypeError as e:
@@ -82,6 +91,7 @@ def prAttr(o):
 
 	- for (some) container types, only the object type is printed instead of it's contents
 	"""
+
 	for i in dir(o):
 		at = getattr(o,i)
 		s = ""
@@ -100,6 +110,7 @@ def prAttr(o):
 
 def prSubclasses(o):
 	"""Pretty prints all subclasses of a given class."""
+
 	subclasses = o.__subclasses__()
 	subclasses.sort(key = lambda c: c.__name__)
 	for c in subclasses:
@@ -114,12 +125,14 @@ def prSubclasses(o):
 
 def prMemberList(mls: list):
 	"""Pretty printing for inspect.getmembers() and inspect.getmembers_static()."""
+
 	for i in mls:
 		print(f"{ansiBold(i[0])} {i[1]}")
 
 
 def prDict(d: dict):
 	"""Pretty printing for dictionaries."""
+
 	keys = list(d.keys())
 	keys.sort()
 	for k in keys:
@@ -128,6 +141,7 @@ def prDict(d: dict):
 
 def prList(lst, sort=False):
 	"""Pretty printing for lists."""
+
 	for i in sorted(lst, key = lambda c: c.__name__) if sort else lst:
 		print(i)
 
@@ -137,6 +151,7 @@ def prList(lst, sort=False):
 
 def lensDict(d):
 	"""Converts a dictionary into a list, suitable for being used as a menu."""
+
 	i = 0
 	ret = []
 	for k in d:
@@ -147,6 +162,7 @@ def lensDict(d):
 
 def prWalkable(w):
 	"""Pretty prints a list that can be used as menu with row ids."""
+
 	i = 0
 	for row in w:
 		print(f"[{ansiBold(i)}] {row}")
@@ -157,6 +173,7 @@ def prWalkable(w):
 
 def getSubclasses(o):
 	"""Builds a list of all subclasses of a given object to be used as a menu."""
+
 	subclasses = o.__subclasses__()
 	subclasses.sort(key = lambda c: c.__name__)
 	ret = [("Name","Class","MetaClass", "Subclasses")]
@@ -178,7 +195,7 @@ def prsub(lst):
 	h = lst[0]
 	outs = f"{ansiBold(h[0])} ** {ansiBold(h[1])} ** {ansiBold(h[2])} ** {ansiBold(h[3])}\n"
 	for i, (name, c, mc, subs) in enumerate(lst[1:], start=1):
-		outs += f"{i}: {ansiBold(name)} {c} {mc} {subs}\n"
+		outs += f"{i}: {name} {c} {mc} {subs}\n"
 	return outs
 
 
@@ -189,6 +206,7 @@ def prsub(lst):
 
 def counter(start):
 	"""Returns a counter function, """
+
 	i = start
 	def _counter():
 		nonlocal i
@@ -200,6 +218,7 @@ def counter(start):
 
 def inLoop(promptFunc = lambda : "> ",doFunc = print):
 	"""Basic readline loop with prompt, passing the user-submitted line to doFunc()"""
+
 	try:
 		while True:
 			i = input(promptFunc())
@@ -209,6 +228,7 @@ def inLoop(promptFunc = lambda : "> ",doFunc = print):
 
 def browse(o):
 	"""Basic readline loop with prompt, passing the user-submitted line to doFunc()"""
+
 	currentObject = o
 	try:
 		while True:
