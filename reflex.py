@@ -62,7 +62,7 @@ def doc(o):
 		print(f"(docstring not available: {e})")
 
 
-def prSource(o):
+def src(o):
 	"""Prints object's source code, if available"""
 	try:
 		print(inspect.getsource(o))
