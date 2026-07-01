@@ -17,31 +17,38 @@ typeAbbrevs = {
 
 def wlpaste():
 	"""Returns system clipboard contents using wl-paste."""
-    p = subprocess.run('wl-paste', capture_output=True, encoding='utf-8')
-    if p.returncode != 0:
-        print()
-        print(f"ERROR {p.returncode}")
-        return p.returncode
-    return p.stdout
+	p = subprocess.run('wl-paste', capture_output=True, encoding='utf-8')
+	if p.returncode != 0:
+		print()
+		print(f"ERROR {p.returncode}")
+		return p.returncode
+	return p.stdout
 
 
 def wlcopy(s):
 	"""Saves s into the system clipboard using wl-copy."""
-    p = subprocess.run('wl-copy', input=s, capture_output=False, encoding='utf-8')
-    if p.returncode != 0:
-        print()
-        print(f"ERROR {p.returncode}")
-    return p.returncode
+	p = subprocess.run('wl-copy', input=s, capture_output=False, encoding='utf-8')
+	if p.returncode != 0:
+		print()
+		print(f"ERROR {p.returncode}")
+	return p.returncode
 
-def fzf(s):
+def fzf(s,fzf_args=""):
 	"""Pipes contents of s to fzf and returns the selected item."""
-    p = subprocess.run('fzf',input=fzf_in, capture_output=True, encoding='utf-8')
-    if p.returncode != 0:
-        print()
-        print(f"ERROR {p.returncode}")
-        return p.returncode
-    return p.stdout
+	fzf_cmd = "fzf" if fzf_args="" else "fzf "+fzf_args
+	print(f"RUN {fzf_cmd}")
+	p = subprocess.run(fzf_cmd,input=fzf_in, capture_output=True, encoding='utf-8')
+	if p.returncode != 0:
+		print()
+		print(f"ERROR {p.returncode}")
+		return p.returncode
+	return p.stdout
 
+def cpsrc(o):
+	try:
+		wlcopy(inspect(o.getsource(o)))
+	except TypeError as e:
+		print(f"(source not available: {e})")
 
 # ==[ terminal tools ]====================================================
 
@@ -72,6 +79,7 @@ def src(o):
 
 def prAttr(o):
 	"""Rough sketch for an object inspector
+
 	- for (some) container types, only the object type is printed instead of it's contents
 	"""
 	for i in dir(o):
@@ -165,6 +173,13 @@ def prSubclassesMenu(lst):
 	for i, (name, c, mc, subs) in enumerate(lst[1:], start=1):
 #		print(f"{i}: {ansiBold(row[0])} {row[1]} {row[2]} {row[3]}")
 		print(f"{i}: {ansiBold(name)} {c} {mc} {subs}")
+
+def prsub(lst):
+	h = lst[0]
+	outs = f"{ansiBold(h[0])} ** {ansiBold(h[1])} ** {ansiBold(h[2])} ** {ansiBold(h[3])}\n"
+	for i, (name, c, mc, subs) in enumerate(lst[1:], start=1):
+		outs += f"{i}: {ansiBold(name)} {c} {mc} {subs}\n"
+	return outs
 
 
 # == [ REPL infrastructure ] =============================================
