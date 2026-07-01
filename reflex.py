@@ -12,6 +12,37 @@ typeAbbrevs = {
 }
 
 
+# ==[ integration tools ]=================================================
+# should go to a separate file in the future
+
+def wlpaste():
+	"""Returns system clipboard contents using wl-paste."""
+    p = subprocess.run('wl-paste', capture_output=True, encoding='utf-8')
+    if p.returncode != 0:
+        print()
+        print(f"ERROR {p.returncode}")
+        return p.returncode
+    return p.stdout
+
+
+def wlcopy(s):
+	"""Saves s into the system clipboard using wl-copy."""
+    p = subprocess.run('wl-copy', input=s, capture_output=False, encoding='utf-8')
+    if p.returncode != 0:
+        print()
+        print(f"ERROR {p.returncode}")
+    return p.returncode
+
+def fzf(s):
+	"""Pipes contents of s to fzf and returns the selected item."""
+    p = subprocess.run('fzf',input=fzf_in, capture_output=True, encoding='utf-8')
+    if p.returncode != 0:
+        print()
+        print(f"ERROR {p.returncode}")
+        return p.returncode
+    return p.stdout
+
+
 # ==[ terminal tools ]====================================================
 
 def ansiBold(s):
