@@ -36,6 +36,25 @@ def wlcopy(s):
 		print(f"ERROR {p.returncode}")
 	return p.returncode
 
+
+def wlcopysrc(o):
+	"""Saves the source code of o into the system clipboard using wl-copy."""
+
+	try:
+		src = inspect.getsource(o)
+	except TypeError as e:
+		print(f"ERROR source not available: {e}")
+		return -1
+	p = subprocess.run(
+		["sh","-c","unexpand --tab=4 | wl-copy"],
+		input=src,capture_output=False,encoding='utf-8'
+	)
+	if p.returncode != 0:
+		print()
+		print(f"ERROR {p.returncode}")
+	return p.returncode
+
+
 def fzf(fzf_in,*fzf_args):
 	"""Pipes contents of s to fzf and returns the selected item."""
 
@@ -50,11 +69,6 @@ def fzf(fzf_in,*fzf_args):
 		return p.returncode
 	return p.stdout
 
-def cpsrc(o):
-	try:
-		wlcopy(inspect(o.getsource(o)))
-	except TypeError as e:
-		print(f"(source not available: {e})")
 
 # ==[ terminal tools ]====================================================
 
@@ -195,7 +209,7 @@ def prsub(lst):
 	h = lst[0]
 	outs = f"{ansiBold(h[0])} ** {ansiBold(h[1])} ** {ansiBold(h[2])} ** {ansiBold(h[3])}\n"
 	for i, (name, c, mc, subs) in enumerate(lst[1:], start=1):
-		outs += f"{i}: {name} {c} {mc} {subs}\n"
+		outs += f"{i}: {ansiBold(name)} {c} {mc} {subs}\n"
 	return outs
 
 
