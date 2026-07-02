@@ -111,11 +111,11 @@ def prAttr(o):
 		s = ""
 		if isinstance(at, dict):
 			s = type(at)
-		elif type(at) == type([]):
+		elif isinstance(at, list):
 			s = type(at)
-		elif type(at) == type(set()):
+		elif isinstance(at, set):
 			s = type(at)
-		elif type(at) == type("") and at.count("\n") > 0:
+		elif isinstance(at, str) and at.count("\n") > 0:
 			s = type(at)
 		else:
 			s = at
