@@ -183,6 +183,25 @@ def prWalkable(w):
 		i += 1
 
 
+def prIndent(lst):
+	for i,c in lst:
+		print(f"{" "*(4*i)}{c}")
+
+
+def walkSubclasses(o):
+	def _walk(o,indent = 0):
+		ret = []
+		s = type.__subclasses__(o)
+		for c in s:
+			print(f"{indent} {c}")
+			ret.append((indent,c))
+			subs = type.__subclasses__(c)
+			if len(subs) > 0:
+				ret.extend(_walk(c,indent+1))
+		return ret
+	return _walk(o,0)
+
+
 # == [ menu building functions ] =========================================
 
 def getSubclasses(o):
