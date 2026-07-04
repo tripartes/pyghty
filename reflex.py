@@ -2,6 +2,8 @@ import types
 import inspect
 import subprocess
 
+import queries
+
 typeAbbrevs = {
 	type: "T",
 	dict: "D",
@@ -159,6 +161,13 @@ def prList(lst, sort=False):
 	for i in sorted(lst, key = lambda c: c.__name__) if sort else lst:
 		print(i)
 
+def prNamedTupleList(lst, sort=False):
+	"""Pretty printing for lists."""
+
+
+	for i in sorted(lst, key = lambda c: c.__name__) if sort else lst:
+		print(i)
+
 
 # == [ junkyard ] ========================================================
 # sketches, concept, etc.
@@ -307,7 +316,8 @@ class Dispatcher:
 			o = getattr(self, a)
 			if inspect.ismethod(o) and a[:3] == "do_":
 				cmdName = a[3:]
-				self.helpStr.append((cmdName,o.__doc__))
+				self.helpStr.append((o._alias, cmdName, o.__doc__))
+				self.commands[o._alias] = o
 				self.commands[cmdName] = o
 
 	def __init__(self, o = None):
@@ -315,7 +325,7 @@ class Dispatcher:
 		self.commands = {}
 		self.history = []
 		self.nextCommand = []
-		self.currentQryResults = []
+		self.lastQryResults = []
 		self.buildCmdList()
 
 	def getCurrentObject(self):
@@ -327,30 +337,38 @@ class Dispatcher:
 
 	def run(self):
 		while len(self.nextCommand) > 0:
-			c = self.nextCommand.pop(0)
-			print(c)
+			self.commands[self.nextCommand.pop(0)]()
+
+	@alias("h")
+	def do_help(self):
+		"""Prints a summary of available commands."""
+
+		prList(self.helpStr)
 
 	@alias("pr")
 	def do_print(self):
 		"""Print query results to the console."""
 
-		print(self.currentQryResults)
+		i = 0
+		for r in (self.lastQryResults):
+			print(f"{i}: {ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
+			i += 1
 
 	@alias("qsc")
 	def do_qrysubclasses(self):
 		"""Finds direct subclasses of the current object."""
 
-		print("Query SubClasses")
+		self.lastQryResults = queries.qrySubclasses(self.currentObject)
 
 	@alias("qasc")
 	def do_qryallsubclasses(self):
 		"""Finds all subclasses of the current object."""
 
-		print("Query All SubClasses")
+		self.lastQryResults = queries.qryAllSubclasses(self.currentObject)
 
-	@alias(["q","exit","e"])
+	@alias("q")
 	def do_quit(self):
-		print("EXIT (actually not)")
+		print("QUIT (actually not)")
 
 
 def browseRepl(o = object, cmd = "", dispatch = None):
