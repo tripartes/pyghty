@@ -354,6 +354,13 @@ class Dispatcher:
 			print(f"{i}: {ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
 			i += 1
 
+	@alias("f")
+	def do_fzf(self):
+		"""Display query results in fzf."""
+
+		fzf_in = "\n".join([ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in d.lastQryResults])
+		fzf(fzf_in,"--reverse","--ansi")
+
 	@alias("qsc")
 	def do_qrysubclasses(self):
 		"""Finds direct subclasses of the current object."""
