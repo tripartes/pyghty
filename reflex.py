@@ -218,6 +218,7 @@ def prsub(lst):
 # The REPL serves as a testbed for all the browsing and inspecting logic
 # and main UI/UX concepts before a Curses-based UI will be implementd.
 
+
 def counter(start):
 	"""Returns a counter function, """
 
@@ -263,3 +264,60 @@ def browse(o):
 			currentObject = scList[rowNo][1]
 	except KeyboardInterrupt as e:
 		print()
+
+
+class Dispatcher:
+	"""Command dispatcher."""
+
+	def alias(s):
+		"""Add an alias that can be used to call the command in the REPL.
+
+		The alias is stored in _alias attribute and is picked up when building the
+		list of REPL commands.
+		"""
+
+		def _tagger(func):
+			func._alias = s
+			return func
+		return _tagger
+
+
+	def __init__(self, o = None):
+		self.currentObject = o
+		self.commands = {}
+		self.history = []
+		self.nextCommand = []
+
+	def getCurrentObject(self):
+		return self.currentObject
+
+	def cmd(self, s):
+		"""Add new command line to the command queue."""
+		self.nextCommand.append(s)
+
+	def run(self):
+		while len(self.nextCommand) > 0:
+			c = self.nextCommand.pop(0)
+			print(c)
+
+	@alias("pr")
+	def cmd_print(self):
+		print(self.currentObject)
+
+
+def browseRepl(o = object, cmd = "", dispatch = None):
+	"""Browsing REPL, uses Dispatcher to process the commands submitted by user."""
+
+	cmdDispatch = Dispatcher(o) if dispatch == None else dispatch
+	cmdDispatch.cmd(cmd)
+	try:
+		while True:
+			cmdDispatch.run()
+			i = input(f"({cmdDispatch.getCurrentObject().__name__}) > ")
+			i = i.strip().lower()
+			if i == "q" or i == "quit" or i == "exit":
+				break
+			cmdDispatch.cmd(i)
+	except KeyboardInterrupt as e:
+		print()
+	return dispatch
