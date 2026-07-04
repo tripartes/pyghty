@@ -281,12 +281,23 @@ class Dispatcher:
 			return func
 		return _tagger
 
+	def buildCmdList(self):
+		self.commands = {}
+		self.helpStr = []
+		for a in dir(self):
+			o = getattr(self, a)
+			if inspect.ismethod(o) and a[:3] == "do_":
+				cmdName = a[3:]
+				self.helpStr.append((cmdName,o.__doc__))
+				self.commands[cmdName] = o
 
 	def __init__(self, o = None):
 		self.currentObject = o
 		self.commands = {}
 		self.history = []
 		self.nextCommand = []
+		self.currentQryResults = []
+		self.buildCmdList()
 
 	def getCurrentObject(self):
 		return self.currentObject
@@ -301,8 +312,26 @@ class Dispatcher:
 			print(c)
 
 	@alias("pr")
-	def cmd_print(self):
-		print(self.currentObject)
+	def do_print(self):
+		"""Print query results to the console."""
+
+		print(self.currentQryResults)
+
+	@alias("qsc")
+	def do_qrysubclasses(self):
+		"""Finds direct subclasses of the current object."""
+
+		print("Query SubClasses")
+
+	@alias("qasc")
+	def do_qryallsubclasses(self):
+		"""Finds all subclasses of the current object."""
+
+		print("Query All SubClasses")
+
+	@alias(["q","exit","e"])
+	def do_quit(self):
+		print("EXIT (actually not)")
 
 
 def browseRepl(o = object, cmd = "", dispatch = None):
