@@ -1,5 +1,5 @@
 # Let's Pytalk like it's 1980
-_Pyghty_ is a universal browser for the Python 3.14 runtime, capable of
+_P80ties_ is a universal browser for the Python 3.14 runtime, capable of
 browsing class hierarchy, class and object members and attributes, modules,
 data and container objects and more.
 
@@ -15,27 +15,24 @@ data and container objects and more.
 - 2-pane file "commanders" (Norton, Volkov, Midnight)
 
 
-Taken:
-Pynspector
-Pynspect
+## The Joy of Naming Things
+
+### Taken:
+Pynspector, Pynspect
+PyBrowse
 Pyrex (Python extension language)
 Pyrite (Pyrit, Pyright)
 Pyleft (even FUCKING Pyleft is taken...)
 Pytel
-Pylens
-PyLense
+Pylens, PyLense
 PyX
-Pyeye (Py-Eye ~ Popeye the Sailor)
-Pypey
-Pyorb (scrying orb)
-Pyball (crystall ball)
+Pyeye, Pypeye, Pypey (Py-Eye ~ Popeye the Sailor)
+Pyorb (scrying orb), Pyball (crystall ball)
 Pye (eye)
+Spython, Spy-thon
 
 
-Available, but too close to taken:
-Pypeye
+### Available:
+Pychavka (screw it and just go for the silliest name possible...)
+--> Pyghty, Pyghties, P80ties ("Let's Python like it's 1980" - 1976)  (asi tohle)
 
-
-Available:
-Pychavka (cos we tryin' to be funny)
---> Pyghty ("Let's Python like it's 1980" - 1976)  (asi tohle)

@@ -15,48 +15,6 @@ typeAbbrevs = {
 }
 
 
-# ==[ integration tools ]=================================================
-# should go to a separate file in the future
-
-def wlpaste():
-	"""Returns system clipboard contents using wl-paste."""
-
-	p = subprocess.run('wl-paste', capture_output=True, encoding='utf-8')
-	if p.returncode != 0:
-		print()
-		print(f"ERROR {p.returncode}")
-		return p.returncode
-	return p.stdout
-
-
-def wlcopy(s):
-	"""Saves s into the system clipboard using wl-copy."""
-
-	p = subprocess.run('wl-copy', input=s, capture_output=False, encoding='utf-8')
-	if p.returncode != 0:
-		print()
-		print(f"ERROR {p.returncode}")
-	return p.returncode
-
-
-def wlcopysrc(o):
-	"""Saves the source code of o into the system clipboard using wl-copy."""
-
-	try:
-		src = inspect.getsource(o)
-	except TypeError as e:
-		print(f"ERROR source not available: {e}")
-		return -1
-	p = subprocess.run(
-		["sh","-c","unexpand --tab=4 | wl-copy"],
-		input=src,capture_output=False,encoding='utf-8'
-	)
-	if p.returncode != 0:
-		print()
-		print(f"ERROR {p.returncode}")
-	return p.returncode
-
-
 def fzf(fzf_in,*fzf_args):
 	"""Pipes contents of s to fzf and returns the selected item."""
 
@@ -78,28 +36,6 @@ def ansiBold(s):
 	"""Wraps a string in ANSI \"bold\" escape sequences."""
 
 	return f"\033[1m{(s)}\033[00m"
-
-
-# ==[ REPL convenience functions ]========================================
-# these work on arbitrary objects and simulate an object browser
-# these print directly to the console using "print()"
-
-def doc(o):
-	"""Prints object's docstring, if available."""
-
-	try:
-		print(o.__doc__)
-	except ArrtibuteError as e:
-		print(f"(docstring not available: {e})")
-
-
-def src(o):
-	"""Prints object's source code, if available"""
-
-	try:
-		print(inspect.getsource(o))
-	except TypeError as e:
-		print(f"(source not available: {e})")
 
 
 def prAttr(o):
@@ -171,26 +107,6 @@ def prNamedTupleList(lst, sort=False):
 
 # == [ junkyard ] ========================================================
 # sketches, concept, etc.
-
-def lensDict(d):
-	"""Converts a dictionary into a list, suitable for being used as a menu."""
-
-	i = 0
-	ret = []
-	for k in d:
-		ret.append((f"{k}: {d[k]}", d[k]))
-		i += 1
-	return ret
-
-
-def prWalkable(w):
-	"""Pretty prints a list that can be used as menu with row ids."""
-
-	i = 0
-	for row in w:
-		print(f"[{ansiBold(i)}] {row}")
-		i += 1
-
 
 def prIndent(lst):
 	for i,c in lst:
@@ -292,105 +208,3 @@ def browse(o):
 			currentObject = scList[rowNo][1]
 	except KeyboardInterrupt as e:
 		print()
-
-
-class Dispatcher:
-	"""Command dispatcher."""
-
-	def alias(s):
-		"""Add an alias that can be used to call the command in the REPL.
-
-		The alias is stored in _alias attribute and is picked up when building the
-		list of REPL commands.
-		"""
-
-		def _tagger(func):
-			func._alias = s
-			return func
-		return _tagger
-
-	def buildCmdList(self):
-		self.commands = {}
-		self.helpStr = []
-		for a in dir(self):
-			o = getattr(self, a)
-			if inspect.ismethod(o) and a[:3] == "do_":
-				cmdName = a[3:]
-				self.helpStr.append((o._alias, cmdName, o.__doc__))
-				self.commands[o._alias] = o
-				self.commands[cmdName] = o
-
-	def __init__(self, o = None):
-		self.currentObject = o
-		self.commands = {}
-		self.history = []
-		self.nextCommand = []
-		self.lastQryResults = []
-		self.buildCmdList()
-
-	def getCurrentObject(self):
-		return self.currentObject
-
-	def cmd(self, s):
-		"""Add new command line to the command queue."""
-		self.nextCommand.append(s)
-
-	def run(self):
-		while len(self.nextCommand) > 0:
-			self.commands[self.nextCommand.pop(0)]()
-
-	@alias("h")
-	def do_help(self):
-		"""Prints a summary of available commands."""
-
-		prList(self.helpStr)
-
-	@alias("pr")
-	def do_print(self):
-		"""Print query results to the console."""
-
-		i = 0
-		for r in (self.lastQryResults):
-			print(f"{i}: {ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
-			i += 1
-
-	@alias("f")
-	def do_fzf(self):
-		"""Display query results in fzf."""
-
-		fzf_in = "\n".join([ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in d.lastQryResults])
-		fzf(fzf_in,"--reverse","--ansi")
-
-	@alias("qsc")
-	def do_qrysubclasses(self):
-		"""Finds direct subclasses of the current object."""
-
-		self.lastQryResults = queries.qrySubclasses(self.currentObject)
-
-	@alias("qasc")
-	def do_qryallsubclasses(self):
-		"""Finds all subclasses of the current object."""
-
-		self.lastQryResults = queries.qryAllSubclasses(self.currentObject)
-
-	@alias("q")
-	def do_quit(self):
-		print("QUIT (actually not)")
-
-
-def browseRepl(o = object, cmd = "", dispatch = None):
-	"""Browsing REPL, uses Dispatcher to process the commands submitted by user."""
-
-	cmdDispatch = Dispatcher(o) if dispatch == None else dispatch
-	cmdDispatch.cmd(cmd)
-	try:
-		while True:
-			cmdDispatch.run()
-			i = input(f"({cmdDispatch.getCurrentObject().__name__}) > ")
-			i = i.strip().lower()
-			if i == "q" or i == "quit" or i == "exit":
-				break
-			cmdDispatch.cmd(i)
-	except KeyboardInterrupt as e:
-		print()
-	return dispatch
