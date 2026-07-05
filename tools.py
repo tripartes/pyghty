@@ -9,6 +9,7 @@ src(o)       - prints object's source code if available
 """
 
 import subprocess
+import inspect
 
 # ==[ integration tools ]=================================================
 
