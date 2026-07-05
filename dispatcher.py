@@ -33,8 +33,12 @@ class Dispatcher:
 			o = getattr(self, a)
 			if inspect.ismethod(o) and a[:3] == "do_":
 				cmdName = a[3:]
-				self.helpStr.append((o._alias, cmdName, o.__doc__))
-				self.commands[o._alias] = o
+				if hasattr(o,'_alias'):
+					cmdAlias = o._alias
+					self.commands[o._alias] = o
+				else:
+					cmdAlias = ''
+				self.helpStr.append((cmdAlias, cmdName, o.__doc__))
 				self.commands[cmdName] = o
 
 	def __init__(self, o = object):
@@ -62,7 +66,6 @@ class Dispatcher:
 			i += 1
 		return True
 
-	@alias("f")
 	def do_fzf(self):
 		"""Display query results in fzf."""
 
