@@ -49,6 +49,14 @@ class Dispatcher:
 		self.lastQryResults = []
 		self.buildCmdList()
 
+	@alias("!")
+	def do_debugprint(self):
+		"""Prints dispatcher's internal state."""
+		print("QUEUE:", self.cmdQueue)
+		print("STACK:", self.wrkStack)
+		print("CUROBJ:", self.currentObject)
+		print("LASTQRY:", self.lastQryResults, len(self.lastQryResults))
+
 	@alias("h")
 	def do_help(self):
 		"""Prints a summary of available commands."""
@@ -80,7 +88,7 @@ class Dispatcher:
 		if len(self.wrkStack) == 0:
 			print("ERR", "stack empty")
 			return False
-		i = self.wrkStack.pop(0)
+		i = self.wrkStack.pop()
 		if type(i) != int:
 			print("ERR", "expecting an int", i)
 			return False
@@ -94,14 +102,42 @@ class Dispatcher:
 	def do_qrysubclasses(self):
 		"""Finds direct subclasses of the current object."""
 
-		self.lastQryResults = queries.qrySubclasses(self.currentObject)
+		self.lastQryResults = queries.QrySubclasses(self.currentObject)
 		return True
 
 	@alias("qasc")
 	def do_qryallsubclasses(self):
 		"""Finds all subclasses of the current object."""
 
-		self.lastQryResults = queries.qryAllSubclasses(self.currentObject)
+		self.lastQryResults = queries.QryAllSubclasses(self.currentObject)
+		return True
+
+	@alias("qgl")
+	def do_qryglobals(self):
+		"""Finds all objects directly accessible in the global namespace."""
+
+		self.lastQryResults = queries.QryGlobal(self.currentObject)
+		return True
+
+	@alias("qlm")
+	def do_qryloadedmodules(self):
+		"""Finds all objects directly accessible in the global namespace."""
+
+		self.lastQryResults = queries.QryLoadedModules(self.currentObject)
+		return True
+
+	@alias("qd")
+	def do_qrydict(self):
+		"""Finds all keys and values of a dictionary."""
+
+		self.lastQryResults = queries.QryDict(self.currentObject)
+		return True
+
+	@alias("ql")
+	def do_qrylist(self):
+		"""Finds all values stored in an iterable like a list or a tuple."""
+
+		self.lastQryResults = queries.QryDict(self.currentObject)
 		return True
 
 	@alias("q")
@@ -110,8 +146,32 @@ class Dispatcher:
 
 
 	def enqueueCmd(self, s):
-		"""Add a new command line to the command queue."""
-		self.cmdQueue.extend(s.split())
+		"""Add a command line to the queue. Commands prefixed with '!' are run immediatelly."""
+
+		toqueue = s.split()
+		runNow = []
+		enqueue = []
+		for c in toqueue:
+			if c[:1] == "!" and c != "!":
+				runNow.append(c)
+			else:
+				enqueue.append(c)
+		for c in runNow:
+			self.run()
+		self.cmdQueue.extend(enqueue)
+
+	def _executeCmd(self,s):
+		"""Try to execute the string s representing a single command.
+
+		This is when command strings are mapped to their corresponding methods.
+		"""
+
+		if self.re_num.fullmatch(s) != None:
+			self.wrkStack.append(int(s))
+			return True
+		else:
+			cont = self.commands[s]()
+		return cont
 
 	def run(self):
 		"""Run enqueued commands, one by one."""
@@ -119,11 +179,7 @@ class Dispatcher:
 		cont = True
 		while cont and len(self.cmdQueue) > 0:
 			cmd = self.cmdQueue.pop(0)
-			if self.re_num.fullmatch(cmd) != None:
-				self.wrkStack.append(int(cmd))
-			else:
-				cont = self.commands[cmd]()
-		return cont
+		return self._executeCmd(cmd)
 
 
 	def repl(self, obj = None, cmd = ""):

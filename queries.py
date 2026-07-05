@@ -1,10 +1,22 @@
 """Pre-made introspection queries.
 
+qrySubclasses(root)
+qryAllSubclasses(root)
+qryGlobals()
+qryLoadedModules()
+qryDict()
+qryList()
 """
 
 import inspect
 from collections import namedtuple
 from functools import wraps
+
+def getGlobalNamespace():
+	"""Grabs the most global global namespace, ie. that of the __main__ module."""
+
+	from sys import modules as m
+	return vars(m['__main__'])
 
 def saveResults(m):
 	"""Decorator that saves method return value to self.results."""
@@ -16,8 +28,12 @@ def saveResults(m):
 	return _wrapper
 
 
-class query:
+class Query:
 	"""Abstract class representing a table and it's associated query.
+
+	Behaves like an immutable list to the outside but can be rerun using
+	the run() method, possibly supplying a new root object for the query.
+	Query results are cached indefinetelly in the 'results' instance variable.
 
 	All query objects should follow the same structure.
 
@@ -29,9 +45,8 @@ class query:
 
 	Instance members
 	- run() - runs the query, called automatically in the constructor
-	- run(root) - runs the query, called automatically in the constructor
 
-	(The queries don't have to start from a root object, eg. dir(), vars() etc.)
+	(The queries don't have to start from a root object, eg. globals, modules etc.)
 	"""
 
 	rowType = None
@@ -41,11 +56,22 @@ class query:
 	def __init__(self):
 		self.results = []
 
+	def __iter__(self):
+		return iter(self.results)
+
+	def __len__(self):
+		return len(self.results)
+
+	def __getitem__(self, i):
+		return self.results[i]
+
 	def run(self, root):
 		self.results = []
 		return self.results
 
-class qrySubclasses(query):
+class QrySubclasses(Query):
+	"""Returns all direct subclasses of the root object."""
+
 	rowType = namedtuple('RowSubclasses',("Name", "Class", "MetaClass", "DirSubQty"))
 	colName = 0
 	colsObjects = (1, 2)
@@ -56,7 +82,7 @@ class qrySubclasses(query):
 
 	@saveResults
 	def run(self, root):
-		"""All direct subclasses based on the root object."""
+		"""Returns all direct subclasses of the root object."""
 
 		if issubclass(root, type):
 			subclasses = root.__subclasses__(root) # type.__subclasses__() needs an argument
@@ -73,7 +99,9 @@ class qrySubclasses(query):
 		return ret
 
 
-class qryAllSubclasses(query):
+class QryAllSubclasses(Query):
+	"""Returns a recursivelly built list of all subclasses of given root object."""
+
 	rowType = namedtuple('RowAllSubclasses',("Indent", "Name", "Class", "MetaClass", "DirSubQty"))
 	colName = 1
 	colsObjects = (2, 3)
@@ -84,7 +112,7 @@ class qryAllSubclasses(query):
 
 	@saveResults
 	def run(self, root):
-		"""Recursively builds a list of all subclasses of given root object."""
+		"""Returns a recursivelly built list of all subclasses of given root object."""
 
 		def _walk(root,indent = 0):
 			ret = []
@@ -103,3 +131,80 @@ class qryAllSubclasses(query):
 			return ret
 
 		return _walk(root,0)
+
+
+class QryGlobals(Query):
+	"""Returns all names present in THE global namespace."""
+
+	rowType = namedtuple('RowGlobals',("Name", "Object", "Class"))
+	colName = 0
+	colsObjects = (1, 2)
+
+	def __init__(self, root = None):
+		super().__init__()
+		self.run(root)
+
+	@saveResults
+	def run(self, root = None):
+		"""Returns all names present in THE global namespace."""
+
+		from sys import modules as m
+		if root == None:
+			root = getGlobalNamespace()
+		return [self.rowType(k, v, type(v)) for k, v in root.items()]
+
+
+class QryLoadedModules(Query):
+	"""Returns all loaded modules as visible in sys.modules."""
+
+	rowType = namedtuple('RowModules',("ModuleName", "ModuleObject", "ModuleDictSize"))
+	colName = 0
+	colsObjects = (1)
+
+	def __init__(self, root = None):
+		super().__init__()
+		self.run(root)
+
+	@saveResults
+	def run(self, root = None):
+		"""Returns all names present in THE global namespace."""
+
+		from sys import modules as m
+		if root == None:
+			root = getGlobalNamespace()
+		return [self.rowType(k, v, type(v)) for k, v in root.items()]
+
+
+class QryDict(Query):
+	"""Returns keys andvalues stored in a dictionary, including their classes."""
+
+	rowType = namedtuple('RowDict',("Key", "KeyClass", "ValueObject", "ValueClass"))
+	colName = None
+	colsObjects = (1,2,3,4)
+
+	def __init__(self, root = None):
+		super().__init__()
+		self.run(root)
+
+	@saveResults
+	def run(self, root):
+		"""Returns keys andvalues stored in a dictionary, including their classes."""
+
+		return [self.rowType(k, type(k), v, type(v)) for k, v in root.items()]
+
+class QryList(Query):
+	"""Returns keys andvalues stored in a list, tuple etc., including their classes."""
+
+	rowType = namedtuple('RowList',("Object", "Class"))
+	colName = None
+	colsObjects = (1,2)
+
+	def __init__(self, root = None):
+		super().__init__()
+		self.run(root)
+
+	@saveResults
+	def run(self, root):
+		"""Returns keys andvalues stored in a list, tuple etc., including their classes."""
+
+		return [self.rowType(i, type(i)) for i in root]
