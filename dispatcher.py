@@ -46,7 +46,7 @@ class Dispatcher:
 		self.cmdQueue = [] # stripped strings, one command per item
 		self.wrkStack = [] # commands run on a simple stack machine
 		self.currentObject = obj
-		self.lastQryResults = []
+		self.lastQuery = []
 		self.buildCmdList()
 		if cmd.strip() != '':
 			self.enqueueCmd(cmd)
@@ -58,7 +58,7 @@ class Dispatcher:
 		print("QUEUE:", self.cmdQueue)
 		print("STACK:", self.wrkStack)
 		print("CUROBJ:", self.currentObject)
-		print("LASTQRY:", self.lastQryResults, len(self.lastQryResults))
+		print("LASTQRY:", self.lastQuery, len(self.lastQuery))
 
 	@alias("h")
 	def do_help(self):
@@ -72,7 +72,7 @@ class Dispatcher:
 		"""Print query results to the console."""
 
 		i = 0
-		for r in (self.lastQryResults):
+		for r in (self.lastQuery):
 			print(f"{i}: {ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
 			i += 1
 		return True
@@ -80,7 +80,7 @@ class Dispatcher:
 	def do_fzf(self):
 		"""Display query results in fzf."""
 
-		fzf_in = "\n".join([ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in self.lastQryResults])
+		fzf_in = "\n".join([ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in self.lastQuery])
 		fzf(fzf_in,"--reverse","--ansi")
 		return True
 
@@ -95,52 +95,52 @@ class Dispatcher:
 		if type(i) != int:
 			print("ERR", "expecting an int", i)
 			return False
-		if i < 0 or i >= len(self.lastQryResults):
+		if i < 0 or i >= len(self.lastQuery):
 			print("ERR", "index too large", i)
 			return False
-		self.currentObject = self.lastQryResults[i][1]
+		self.currentObject = self.lastQuery[i][1]
 		return True
 
 	@alias("qsc")
 	def do_qrysubclasses(self):
 		"""Finds direct subclasses of the current object."""
 
-		self.lastQryResults = queries.QrySubclasses(self.currentObject)
+		self.lastQuery = queries.QrySubclasses(self.currentObject)
 		return True
 
 	@alias("qasc")
 	def do_qryallsubclasses(self):
 		"""Finds all subclasses of the current object."""
 
-		self.lastQryResults = queries.QryAllSubclasses(self.currentObject)
+		self.lastQuery = queries.QryAllSubclasses(self.currentObject)
 		return True
 
-	@alias("qgl")
+	@alias("qg")
 	def do_qryglobals(self):
 		"""Finds all objects directly accessible in the global namespace."""
 
-		self.lastQryResults = queries.QryGlobal(self.currentObject)
+		self.lastQuery = queries.QryGlobals(self.currentObject)
 		return True
 
 	@alias("qlm")
 	def do_qryloadedmodules(self):
 		"""Finds all objects directly accessible in the global namespace."""
 
-		self.lastQryResults = queries.QryLoadedModules(self.currentObject)
+		self.lastQuery = queries.QryLoadedModules(self.currentObject)
 		return True
 
 	@alias("qd")
 	def do_qrydict(self):
 		"""Finds all keys and values of a dictionary."""
 
-		self.lastQryResults = queries.QryDict(self.currentObject)
+		self.lastQuery = queries.QryDict(self.currentObject)
 		return True
 
 	@alias("ql")
 	def do_qrylist(self):
 		"""Finds all values stored in an iterable like a list or a tuple."""
 
-		self.lastQryResults = queries.QryDict(self.currentObject)
+		self.lastQuery = queries.QryDict(self.currentObject)
 		return True
 
 	@alias("q")

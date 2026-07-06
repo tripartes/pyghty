@@ -26,22 +26,52 @@ class TestBasicCommandDispatching(unittest.TestCase):
 
 	def testCmd_qsc(self):
 		d = Dispatcher(object, 'qsc')
+		self.assertTrue(d.currentObject == object)
+		self.assertTrue(d.lastQuery.root == object)
+		self.assertTrue(len(d.lastQuery) > 0)
 
 	def testCmd_rerunQueryWithNewCurrentObject(self):
 		d = Dispatcher(object)
 		d.enqueueCmd('qsc').run()
-		newCurrentObject = d.lastQryResults[11].Class
+		newCurrentObject = d.lastQuery[11].Class
 		d.enqueueCmd('11 cur').run()
 		self.assertTrue(d.currentObject == newCurrentObject)
 		d.enqueueCmd('qsc').run()
 		self.assertTrue(d.currentObject == newCurrentObject)
-		self.assertTrue(d.lastQryResults.root == newCurrentObject)
+		self.assertTrue(d.lastQuery.root == newCurrentObject)
 		self.assertTrue(d.cmdQueue == [])
 		self.assertTrue(d.wrkStack == [])
 
 	def testCmd_rerunQueryWithNewCurrentObjectSingleCmd(self):
 		d = Dispatcher(object)
 		d.enqueueCmd('qsc 11 cur qsc').run()
+		self.assertTrue(d.cmdQueue == [])
+		self.assertTrue(d.wrkStack == [])
+
+	def testCmd_multipleQueriesWithDifferentRoots(self):
+		d = Dispatcher(object)
+		d.enqueueCmd('qsc').run()
+		self.assertTrue(d.currentObject == object)
+		self.assertTrue(d.lastQuery.root == object)
+		self.assertTrue(len(d.lastQuery) > 0)
+		self.assertTrue(d.cmdQueue == [])
+		self.assertTrue(d.wrkStack == [])
+		d.enqueueCmd('qasc').run()
+		self.assertTrue(d.currentObject == object)
+		self.assertTrue(d.lastQuery.root == object)
+		self.assertTrue(len(d.lastQuery) > 0)
+		self.assertTrue(d.cmdQueue == [])
+		self.assertTrue(d.wrkStack == [])
+		d.enqueueCmd('qg').run()
+#		self.assertTrue(d.currentObject != object)
+		self.assertTrue(d.lastQuery.root != object)
+		self.assertTrue(len(d.lastQuery) > 0)
+		self.assertTrue(d.cmdQueue == [])
+		self.assertTrue(d.wrkStack == [])
+		d.enqueueCmd('qlm').run()
+#		self.assertTrue(d.currentObject != object)
+		self.assertTrue(d.lastQuery.root != object)
+		self.assertTrue(len(d.lastQuery) > 0)
 		self.assertTrue(d.cmdQueue == [])
 		self.assertTrue(d.wrkStack == [])
 
