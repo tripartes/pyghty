@@ -1,8 +1,4 @@
-import types
-import inspect
 import subprocess
-
-import queries
 
 typeAbbrevs = {
 	type: "T",
@@ -66,7 +62,7 @@ def prSubclasses(o):
 	subclasses = o.__subclasses__()
 	subclasses.sort(key = lambda c: c.__name__)
 	for c in subclasses:
-		if c == type:
+		if c is type:
 			continue
 		print(f"{ansiBold(c.__name__)} {c} {type(c)} {len(c.__subclasses__())}")
 
@@ -136,7 +132,7 @@ def getSubclasses(o):
 	subclasses.sort(key = lambda c: c.__name__)
 	ret = [("Name","Class","MetaClass", "Subclasses")]
 	for c in subclasses:
-		if c == type: # type.__subclasses__() needs an argument
+		if c is type: # type.__subclasses__() needs an argument
 			continue  # there might be some more types which do this as well
 		ret.append((c.__name__, c, type(c), len(c.__subclasses__())))
 	return ret
@@ -182,7 +178,7 @@ def inLoop(promptFunc = lambda : "> ",doFunc = print):
 		while True:
 			i = input(promptFunc())
 			doFunc(i)
-	except KeyboardInterrupt as e:
+	except KeyboardInterrupt:
 		print()
 
 def browse(o):
@@ -206,5 +202,5 @@ def browse(o):
 				print(f"Only {len(scList)} row(s) available.")
 				continue
 			currentObject = scList[rowNo][1]
-	except KeyboardInterrupt as e:
+	except KeyboardInterrupt:
 		print()

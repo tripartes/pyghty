@@ -119,7 +119,7 @@ class QryAllSubclasses(Query):
 
 		def _walk(root, indent = 0):
 			ret = []
-			if root == None:
+			if root is None:
 				return []
 			elif issubclass(root, type):
 				subclasses = root.__subclasses__(root) # type.__subclasses__() needs an argument
