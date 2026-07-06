@@ -41,13 +41,16 @@ class Dispatcher:
 				self.helpStr.append((cmdAlias, cmdName, o.__doc__))
 				self.commands[cmdName] = o
 
-	def __init__(self, o = object):
+	def __init__(self, obj = object, cmd = ''):
 		self.commands = {}
 		self.cmdQueue = [] # stripped strings, one command per item
 		self.wrkStack = [] # commands run on a simple stack machine
-		self.currentObject = o
+		self.currentObject = obj
 		self.lastQryResults = []
 		self.buildCmdList()
+		if cmd.strip() != '':
+			self.enqueueCmd(cmd)
+			self.run()
 
 	@alias("!")
 	def do_debugprint(self):
@@ -159,6 +162,7 @@ class Dispatcher:
 		for c in runNow:
 			self.run()
 		self.cmdQueue.extend(enqueue)
+		return self
 
 	def _executeCmd(self,s):
 		"""Try to execute the string s representing a single command.
@@ -170,8 +174,7 @@ class Dispatcher:
 			self.wrkStack.append(int(s))
 			return True
 		else:
-			cont = self.commands[s]()
-		return cont
+			return self.commands[s]()
 
 	def run(self):
 		"""Run enqueued commands, one by one."""
@@ -179,7 +182,8 @@ class Dispatcher:
 		cont = True
 		while cont and len(self.cmdQueue) > 0:
 			cmd = self.cmdQueue.pop(0)
-		return self._executeCmd(cmd)
+			cont = self._executeCmd(cmd)
+		return cont
 
 
 	def repl(self, obj = None, cmd = ""):
