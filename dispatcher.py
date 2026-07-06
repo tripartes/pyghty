@@ -6,8 +6,8 @@ Used to abstract the UI frontends.
 import inspect
 import re
 
-from reflex import *
-from queries import *
+import reflex
+import queries
 
 class Dispatcher:
 	"""Command dispatcher."""
@@ -46,7 +46,7 @@ class Dispatcher:
 		self.cmdQueue = [] # stripped strings, one command per item
 		self.wrkStack = [] # commands run on a simple stack machine
 		self.currentObject = obj
-		self.lastQuery = []
+		self.lastQuery = queries.Query()
 		self.buildCmdList()
 		if cmd.strip() != '':
 			self.enqueueCmd(cmd)
@@ -64,7 +64,7 @@ class Dispatcher:
 	def do_help(self):
 		"""Prints a summary of available commands."""
 
-		prList(self.helpStr)
+		reflex.prList(self.helpStr)
 		return True
 
 	@alias("pr")
@@ -73,15 +73,15 @@ class Dispatcher:
 
 		i = 0
 		for r in (self.lastQuery):
-			print(f"{i}: {ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
+			print(f"{i}: {reflex.ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
 			i += 1
 		return True
 
 	def do_fzf(self):
 		"""Display query results in fzf."""
 
-		fzf_in = "\n".join([ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in self.lastQuery])
-		fzf(fzf_in,"--reverse","--ansi")
+		fzf_in = "\n".join([reflex.ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in self.lastQuery])
+		reflex.fzf(fzf_in,"--reverse","--ansi")
 		return True
 
 	@alias("cur")
@@ -92,7 +92,7 @@ class Dispatcher:
 			print("ERR", "stack empty")
 			return False
 		i = self.wrkStack.pop()
-		if type(i) != int:
+		if type(i) is not int:
 			print("ERR", "expecting an int", i)
 			return False
 		if i < 0 or i >= len(self.lastQuery):
@@ -170,7 +170,7 @@ class Dispatcher:
 		This is when command strings are mapped to their corresponding methods.
 		"""
 
-		if self.re_num.fullmatch(s) != None:
+		if self.re_num.fullmatch(s) is not None:
 			self.wrkStack.append(int(s))
 			return True
 		else:
@@ -189,7 +189,7 @@ class Dispatcher:
 	def repl(self, obj = None, cmd = ""):
 		"""Browsing REPL, uses Dispatcher to process the commands submitted by user."""
 
-		if obj != None:
+		if obj is not None:
 			self.currentObject = obj
 		if cmd.strip() != "":
 			self.enqueueCmd(cmd)
@@ -200,6 +200,6 @@ class Dispatcher:
 				i = input(f"({self.currentObject.__name__}) > ")
 				self.enqueueCmd(i)
 				cont = self.run()
-		except KeyboardInterrupt as e:
+		except KeyboardInterrupt:
 			print()
 		return self

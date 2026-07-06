@@ -8,7 +8,6 @@ qryDict()
 qryList()
 """
 
-import inspect
 from collections import namedtuple
 from functools import wraps
 
@@ -29,7 +28,7 @@ def saveResults(m):
 
 
 class Query:
-	"""Abstract class representing a table and it's associated query.
+	"""'Abstract' class representing a table and it's associated query.
 
 	Behaves like an immutable list to the outside but can be rerun using
 	the run() method, possibly supplying a new root object for the query.
@@ -86,7 +85,7 @@ class QrySubclasses(Query):
 		"""Returns all direct subclasses of the root object."""
 
 		self.root = root
-		if root == None:
+		if root is None:
 			return []
 		elif issubclass(root, type):
 			subclasses = root.__subclasses__(root) # type.__subclasses__() needs an argument
@@ -155,7 +154,6 @@ class QryGlobals(Query):
 	def run(self, root = None):
 		"""Returns all names present in THE global namespace. Ignores root parameter."""
 
-		from sys import modules as m
 		root = getGlobalNamespace()
 		self.root = root
 		return [self.rowType(k, v, type(v)) for k, v in root.items()]

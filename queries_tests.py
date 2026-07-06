@@ -1,31 +1,31 @@
 import unittest
-from queries import *
+import queries
 
 class TestAllQueriesRunOnBasicInput(unittest.TestCase):
 	"""Try to run all the queries and check they returned something."""
 
 	def test_QrySubclasses(self):
-		q = QrySubclasses(object)
+		q = queries.QrySubclasses(object)
 		self.assertTrue(len(q) > 0)
 
 	def test_QryAllSubclasses(self):
-		q = QryAllSubclasses(object)
+		q = queries.QryAllSubclasses(object)
 		self.assertTrue(len(q) > 0)
 
 	def test_QryGlobals(self):
-		q = QryGlobals()
+		q = queries.QryGlobals()
 		self.assertTrue(len(q) > 0)
 
 	def test_QryLoadedModules(self):
-		q = QryLoadedModules()
+		q = queries.QryLoadedModules()
 		self.assertTrue(len(q) > 0)
 
 	def test_QryDict(self):
-		q = QryDict(vars(object))
+		q = queries.QryDict(vars(object))
 		self.assertTrue(len(q) == len(vars(object)))
 
 	def test_QryList(self):
-		q = QryList(dir(object))
+		q = queries.QryList(dir(object))
 		self.assertTrue(len(q) == len(dir(object)))
 
 
@@ -33,27 +33,27 @@ class TestAllQueriesRunOnDegenerateInput(unittest.TestCase):
 	"""Check if all queries handle None/empty input correctly."""
 
 	def test_QrySubclasses(self):
-		q = QrySubclasses(None)
+		q = queries.QrySubclasses(None)
 		self.assertTrue(len(q) == 0)
 
 	def test_QryAllSubclasses(self):
-		q = QryAllSubclasses(None)
+		q = queries.QryAllSubclasses(None)
 		self.assertTrue(len(q) == 0)
 
 	def test_QryGlobals(self):
-		q = QryGlobals(None)
+		q = queries.QryGlobals(None)
 		self.assertTrue(len(q) > 0)
 
 	def test_QryLoadedModules(self):
-		q = QryLoadedModules(None)
+		q = queries.QryLoadedModules(None)
 		self.assertTrue(len(q) > 0)
 
 	def test_QryDict(self):
-		q = QryDict({})
+		q = queries.QryDict({})
 		self.assertTrue(len(q) == 0)
 
 	def test_QryList(self):
-		q = QryList([])
+		q = queries.QryList([])
 		self.assertTrue(len(q) == 0)
 
 

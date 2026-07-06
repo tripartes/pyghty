@@ -59,7 +59,7 @@ def doc(o):
 
 	try:
 		print(o.__doc__)
-	except ArrtibuteError as e:
+	except AttributeError as e:
 		print(f"(docstring not available: {e})")
 
 
