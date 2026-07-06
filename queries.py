@@ -54,6 +54,7 @@ class Query:
 	colsObjects = ()
 
 	def __init__(self):
+		self.root = None
 		self.results = []
 
 	def __iter__(self):
@@ -84,7 +85,10 @@ class QrySubclasses(Query):
 	def run(self, root):
 		"""Returns all direct subclasses of the root object."""
 
-		if issubclass(root, type):
+		self.root = root
+		if root == None:
+			return []
+		elif issubclass(root, type):
 			subclasses = root.__subclasses__(root) # type.__subclasses__() needs an argument
 		else:
 			subclasses = root.__subclasses__()
@@ -114,9 +118,11 @@ class QryAllSubclasses(Query):
 	def run(self, root):
 		"""Returns a recursivelly built list of all subclasses of given root object."""
 
-		def _walk(root,indent = 0):
+		def _walk(root, indent = 0):
 			ret = []
-			if issubclass(root, type):
+			if root == None:
+				return []
+			elif issubclass(root, type):
 				subclasses = root.__subclasses__(root) # type.__subclasses__() needs an argument
 			else:
 				subclasses = root.__subclasses__()
@@ -130,6 +136,7 @@ class QryAllSubclasses(Query):
 					ret.extend(_walk(c,indent+1))
 			return ret
 
+		self.root = root
 		return _walk(root,0)
 
 
@@ -146,16 +153,16 @@ class QryGlobals(Query):
 
 	@saveResults
 	def run(self, root = None):
-		"""Returns all names present in THE global namespace."""
+		"""Returns all names present in THE global namespace. Ignores root parameter."""
 
 		from sys import modules as m
-		if root == None:
-			root = getGlobalNamespace()
+		root = getGlobalNamespace()
+		self.root = root
 		return [self.rowType(k, v, type(v)) for k, v in root.items()]
 
 
 class QryLoadedModules(Query):
-	"""Returns all loaded modules as visible in sys.modules."""
+	"""Returns all loaded modules as visible in sys.modules. Ignores root parameter."""
 
 	rowType = namedtuple('RowModules',("ModuleName", "ModuleObject", "ModuleDictSize"))
 	colName = 0
@@ -170,8 +177,8 @@ class QryLoadedModules(Query):
 		"""Returns all names present in THE global namespace."""
 
 		from sys import modules as m
-		if root == None:
-			root = getGlobalNamespace()
+		root = m
+		self.root = root
 		return [self.rowType(k, v, type(v)) for k, v in root.items()]
 
 
@@ -190,6 +197,7 @@ class QryDict(Query):
 	def run(self, root):
 		"""Returns keys andvalues stored in a dictionary, including their classes."""
 
+		self.root = root
 		return [self.rowType(k, type(k), v, type(v)) for k, v in root.items()]
 
 class QryList(Query):
@@ -207,4 +215,5 @@ class QryList(Query):
 	def run(self, root):
 		"""Returns keys andvalues stored in a list, tuple etc., including their classes."""
 
+		self.root = root
 		return [self.rowType(i, type(i)) for i in root]
