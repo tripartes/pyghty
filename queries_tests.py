@@ -20,6 +20,14 @@ class TestAllQueriesRunOnBasicInput(unittest.TestCase):
 		q = queries.QryLoadedModules()
 		self.assertTrue(len(q) > 0)
 
+	def test_QryInstanceAttrs(self):
+		q = queries.QryInstanceAttrs(TabError)
+		self.assertTrue(len(q) > 0)
+
+	def test_QryMroAttrs(self):
+		q = queries.QryMroAttrs(TabError)
+		self.assertTrue(len(q) > 0)
+
 	def test_QryDict(self):
 		q = queries.QryDict(vars(object))
 		self.assertTrue(len(q) == len(vars(object)))
@@ -47,6 +55,16 @@ class TestAllQueriesRunOnDegenerateInput(unittest.TestCase):
 	def test_QryLoadedModules(self):
 		q = queries.QryLoadedModules(None)
 		self.assertTrue(len(q) > 0)
+
+	def test_QryInstanceAttrs(self):
+		q = queries.QryInstanceAttrs(None)
+		self.assertEqual(len(q), 0)
+
+	def test_QryMroAttrs(self):
+		q = queries.QryMroAttrs(None)
+		self.assertEqual(len(q), 0)
+		q = queries.QryMroAttrs(object)
+		self.assertEqual(len(q), len(vars(object)))
 
 	def test_QryDict(self):
 		q = queries.QryDict({})
