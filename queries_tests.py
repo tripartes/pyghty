@@ -30,11 +30,11 @@ class TestAllQueriesRunOnBasicInput(unittest.TestCase):
 
 	def test_QryDict(self):
 		q = queries.QryDict(vars(object))
-		self.assertTrue(len(q) == len(vars(object)))
+		self.assertEqual(len(q), len(vars(object)))
 
 	def test_QryList(self):
 		q = queries.QryList(dir(object))
-		self.assertTrue(len(q) == len(dir(object)))
+		self.assertEqual(len(q), len(dir(object)))
 
 
 class TestAllQueriesRunOnDegenerateInput(unittest.TestCase):
@@ -42,11 +42,11 @@ class TestAllQueriesRunOnDegenerateInput(unittest.TestCase):
 
 	def test_QrySubclasses(self):
 		q = queries.QrySubclasses(None)
-		self.assertTrue(len(q) == 0)
+		self.assertEqual(len(q), 0)
 
 	def test_QryAllSubclasses(self):
 		q = queries.QryAllSubclasses(None)
-		self.assertTrue(len(q) == 0)
+		self.assertEqual(len(q), 0)
 
 	def test_QryGlobals(self):
 		q = queries.QryGlobals(None)
@@ -68,11 +68,11 @@ class TestAllQueriesRunOnDegenerateInput(unittest.TestCase):
 
 	def test_QryDict(self):
 		q = queries.QryDict({})
-		self.assertTrue(len(q) == 0)
+		self.assertEqual(len(q), 0)
 
 	def test_QryList(self):
 		q = queries.QryList([])
-		self.assertTrue(len(q) == 0)
+		self.assertEqual(len(q), 0)
 
 
 if __name__ == '__main__':
