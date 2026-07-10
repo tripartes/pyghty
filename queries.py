@@ -11,65 +11,14 @@ QryList(obj)
 """
 
 from collections import namedtuple
-from functools import wraps
 from sys import modules
+from query import Query, saveResults
 
 def getGlobalNamespace():
 	"""Grabs the most global global namespace, ie. that of the __main__ module."""
 
 	return vars(modules['__main__'])
 
-def saveResults(m):
-	"""Decorator that saves method return value to self.results."""
-	@wraps(m)
-	def _wrapper(self, *args, **kwargs):
-		ret = m(self, *args, **kwargs)
-		self.results = ret
-		return ret
-	return _wrapper
-
-
-class Query:
-	"""'Abstract' class representing a table and it's associated query.
-
-	Behaves like an immutable list to the outside but can be rerun using
-	the run() method, possibly supplying a new root object for the query.
-	Query results are cached indefinetelly in the 'results' instance variable.
-
-	All query objects should follow the same structure.
-
-	Class members
-	- rowType - namedTuple defining column names
-	- colName - column containing objects' display names
-	- colsObjects - columns containing objects and can be used as roots for
-		further queries
-
-	Instance members
-	- run() - runs the query, called automatically in the constructor
-
-	(The queries don't have to start from a root object, eg. globals, modules etc.)
-	"""
-
-	rowType = None
-	colName = None
-	colsObjects = ()
-
-	def __init__(self):
-		self.root = None
-		self.results = []
-
-	def __iter__(self):
-		return iter(self.results)
-
-	def __len__(self):
-		return len(self.results)
-
-	def __getitem__(self, i):
-		return self.results[i]
-
-	def run(self, root):
-		self.results = []
-		return self.results
 
 class QrySubclasses(Query):
 	"""Returns all direct subclasses of the root object."""
