@@ -1,53 +1,39 @@
 """
-'Abstract' class representing a table and it's associated query.
+Query results containers. Used to store query results and metadata about
+their structure and how they were producted.
 
-Query - The base class defining the Query Protocol
-
-saveResults() - A helper decorator that saves the results list into the query object.
+ResultsTable
+ResultsText
 """
 
-from functools import wraps
+class ResultsTable:
+	"""'Represents a table and the function ("query") that produced it.
 
-def saveResults(m):
-	"""Decorator that saves method return value to self.results."""
-	@wraps(m)
-	def _wrapper(self, *args, **kwargs):
-		ret = m(self, *args, **kwargs)
-		self.results = ret
-		return ret
-	return _wrapper
+	Should be used like an immutable list but can be refreshed using the
+	run() method, possibly supplying a new root object for the query.
 
-
-class Query:
-	"""'Abstract' class representing a table and it's associated query.
-
-	Behaves like an immutable list to the outside but can be rerun using
-	the run() method, possibly supplying a new root object for the query.
-	Query results are cached indefinetelly in the 'results' instance variable.
-
-
-	The Query Protocol
-
-	Class variables
+	Instance variables, table metadata
 	- rowType - namedTuple type defining the row structure ("columns")
 	- colName - column containing objects' display names
 	- colsObjects - columns containing objects that can be used as roots for
 		further queries
 
+	Instance variables, table data
+	- root - root object on which the query has been run (can be None)
+	- results - list of rowType named tuples holding query results
+
 	Instance methods
 	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
-	- run() - runs the query, called automatically in the constructor
-
-	(A query can be "rootless," eg. globals, modules.)
+	- refresh() - reruns the associated query function
 	"""
 
-	rowType = None
-	colNames = None
-	colsObjects = ()
-
-	def __init__(self):
-		self.root = None
-		self.results = []
+	def __init__(self, rowType, colNames, colObjects,
+	root, resultsList):
+		self.rowType = rowType
+		self.colNames = colNames
+		self.colObjects = colObjects
+		self.root = root
+		self.results = resultsList
 
 	def __len__(self):
 		return len(self.results)
@@ -58,8 +44,41 @@ class Query:
 	def __iter__(self):
 		return iter(self.results)
 
-	def run(self, root):
-		"Runs the query and stores the results as a list of self.rowType in self.results"
 
-		self.results = []
+class ResultsText:
+	"""'Represents a multiline text and the query that produced it.
+
+	Should be used like an immutable string but can be refreshed using the
+	run() method, possibly supplying a new root object for the query.
+
+	Instance variables, table metadata
+	- rowType - namedTuple type defining the row structure ("columns")
+	- colName - column containing objects' display names
+	- colsObjects - columns containing objects that can be used as roots for
+		further queries
+
+	Instance variables, table data
+	- root - root object on which the query has been run (can be None)
+	- results - list of rowType named tuples holding query results
+
+	Instance methods
+	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
+	- refresh() - reruns the associated query function
+	"""
+
+	def __init__(self, rowType, colNames, colObjects,
+	root, resultsText):
+		self.root = root
+		self.results = resultsText
+
+	def __len__(self):
+		return len(self.results)
+
+	def __getitem__(self, i):
+		return self.results[i]
+
+	def __iter__(self):
+		return iter(self.results)
+
+	def __str__(self):
 		return self.results
