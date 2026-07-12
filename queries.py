@@ -119,7 +119,7 @@ class QryLoadedModules(Query):
 	rowType = namedtuple('RowModules',
 		("ModuleName", "ModuleObject", "ModuleDictSize"))
 	colName = 0
-	colsObjects = (1)
+	colsObjects = (1,)
 
 	def __init__(self, root = None):
 		super().__init__()

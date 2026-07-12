@@ -31,14 +31,14 @@ class Query:
 	Class variables
 	- rowType - namedTuple type defining the row structure ("columns")
 	- colName - column containing objects' display names
-	- colsObjects - columns containing objects and can be used as roots for
+	- colsObjects - columns containing objects that can be used as roots for
 		further queries
 
 	Instance methods
 	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
 	- run() - runs the query, called automatically in the constructor
 
-	(A queries don't have to start from a root object, eg. globals, modules etc.)
+	(A query can be "rootless," eg. globals, modules.)
 	"""
 
 	rowType = None

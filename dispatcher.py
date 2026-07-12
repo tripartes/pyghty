@@ -7,24 +7,43 @@ import inspect
 import re
 
 import reflex
-import queries
+
+def alias(s):
+	"""Add an alias that can be used to call the command in the REPL.
+
+	The alias is stored in _alias attribute and is picked up when building the
+	list of REPL commands.
+	"""
+
+	def _tagger(func):
+		func._alias = s
+		return func
+	return _tagger
 
 class Dispatcher:
 	"""Command dispatcher."""
 
 	re_num = re.compile(r'^[0-9]+$')
 
-	def alias(s):
-		"""Add an alias that can be used to call the command in the REPL.
+	def registerCommand(self, cmdName, cmdAlias, cmdFunc, cmdHelp = ''):
+		# TODO change to regex ^[_A-Za-z][_A-Za-z0-9]*$
+		_cmdName = cmdName.strip()
+		if cmdName is None or _cmdName == '':
+			raise TypeError('cmdName must be a non-empty string!', cmdName)
+		if not callable(cmdFunc):
+			raise TypeError('cmdFunc must be callable!', cmdFunc)
+		if cmdAlias is not None and cmdAlias != '':
+			self.commands[cmdAlias] = cmdFunc
+		self.commands[_cmdName] = cmdFunc
 
-		The alias is stored in _alias attribute and is picked up when building the
-		list of REPL commands.
-		"""
-
-		def _tagger(func):
-			func._alias = s
-			return func
-		return _tagger
+		if cmdHelp != '':
+			_cmdHelp = cmdHelp
+		elif cmdFunc.__doc__ != '':
+			_cmdHelp = cmdFunc.__doc__
+		else:
+			_cmdHelp = ''
+		self.helpStr.append((cmdAlias, cmdName, _cmdHelp))
+		return self
 
 	def buildCmdList(self):
 		self.commands = {}
@@ -40,13 +59,12 @@ class Dispatcher:
 					cmdAlias = ''
 				self.helpStr.append((cmdAlias, cmdName, o.__doc__))
 				self.commands[cmdName] = o
+		return self
 
 	def __init__(self, obj = object, cmd = ''):
 		self.commands = {}
 		self.cmdQueue = [] # stripped strings, one command per item
-		self.wrkStack = [] # commands run on a simple stack machine
-		self.currentObject = obj
-		self.lastQuery = queries.Query()
+		self.wrkStack = [] # simple stack machine for running the commands
 		self.buildCmdList()
 		if cmd.strip() != '':
 			self.enqueueCmd(cmd)
@@ -57,8 +75,7 @@ class Dispatcher:
 		"""Prints dispatcher's internal state."""
 		print("QUEUE:", self.cmdQueue)
 		print("STACK:", self.wrkStack)
-		print("CUROBJ:", self.currentObject)
-		print("LASTQRY:", self.lastQuery, len(self.lastQuery))
+		return True
 
 	@alias("h")
 	def do_help(self):
@@ -67,14 +84,13 @@ class Dispatcher:
 		reflex.prList(self.helpStr)
 		return True
 
-	@alias("pr")
-	def do_print(self):
-		"""Print query results to the console."""
+	@alias(".")
+	def do_peek(self):
+		"""Print the top stack element without popping it."""
 
-		i = 0
-		for r in (self.lastQuery):
-			print(f"{i}: {reflex.ansiBold(r[0])} {' '.join([str(i) for i in r[1:]])}")
-			i += 1
+		i = len(self.wrkStack)
+		if i > 0:
+			print(self.wrkStack[i - 1])
 		return True
 
 	def do_fzf(self):
@@ -83,70 +99,6 @@ class Dispatcher:
 		fzf_in = "\n".join([reflex.ansiBold(r[0])+" "+" ".join([str(i) for i in r[1:]]) for r in self.lastQuery])
 		reflex.fzf(fzf_in,"--reverse","--ansi")
 		return True
-
-	@alias("cur")
-	def do_makecurrent(self):
-		"""Reads a number from the stack and makes the corresponding item the current object."""
-
-		if len(self.wrkStack) == 0:
-			print("ERR", "stack empty")
-			return False
-		i = self.wrkStack.pop()
-		if type(i) is not int:
-			print("ERR", "expecting an int", i)
-			return False
-		if i < 0 or i >= len(self.lastQuery):
-			print("ERR", "index too large", i)
-			return False
-		self.currentObject = self.lastQuery[i][1]
-		return True
-
-	@alias("qsc")
-	def do_qrysubclasses(self):
-		"""Finds direct subclasses of the current object."""
-
-		self.lastQuery = queries.QrySubclasses(self.currentObject)
-		return True
-
-	@alias("qasc")
-	def do_qryallsubclasses(self):
-		"""Finds all subclasses of the current object."""
-
-		self.lastQuery = queries.QryAllSubclasses(self.currentObject)
-		return True
-
-	@alias("qg")
-	def do_qryglobals(self):
-		"""Finds all objects directly accessible in the global namespace."""
-
-		self.lastQuery = queries.QryGlobals(self.currentObject)
-		return True
-
-	@alias("qlm")
-	def do_qryloadedmodules(self):
-		"""Finds all objects directly accessible in the global namespace."""
-
-		self.lastQuery = queries.QryLoadedModules(self.currentObject)
-		return True
-
-	@alias("qd")
-	def do_qrydict(self):
-		"""Finds all keys and values of a dictionary."""
-
-		self.lastQuery = queries.QryDict(self.currentObject)
-		return True
-
-	@alias("ql")
-	def do_qrylist(self):
-		"""Finds all values stored in an iterable like a list or a tuple."""
-
-		self.lastQuery = queries.QryDict(self.currentObject)
-		return True
-
-	@alias("q")
-	def do_quit(self):
-		return False
-
 
 	def enqueueCmd(self, s):
 		"""Add a command line to the queue. Commands prefixed with '!' are run immediatelly."""
@@ -174,10 +126,19 @@ class Dispatcher:
 			self.wrkStack.append(int(s))
 			return True
 		else:
-			return self.commands[s]()
+			try:
+				return self.commands[s]()
+			except KeyError as e:
+				raise Exception('Unknown command','s',e)
+
+	def step(self):
+		"""Execute a single enqueued command."""
+
+		# raises exception if queue is empty
+		return self._executeCmd(self.cmdQueue.pop(0))
 
 	def run(self):
-		"""Run enqueued commands, one by one."""
+		"""Execute all enqueued commands, one by one."""
 
 		cont = True
 		while cont and len(self.cmdQueue) > 0:
@@ -185,21 +146,28 @@ class Dispatcher:
 			cont = self._executeCmd(cmd)
 		return cont
 
+	def printPrompt(self):
+		"""Default prompt for the REPL."""
 
-	def repl(self, obj = None, cmd = ""):
-		"""Browsing REPL, uses Dispatcher to process the commands submitted by user."""
+		return f" [{len(self.wrkStack)}] > "
 
-		if obj is not None:
-			self.currentObject = obj
-		if cmd.strip() != "":
-			self.enqueueCmd(cmd)
+	def repl(self, initStack = None, initCmd = ""):
+		"""A REPL to run registered commands manually."""
+
+		if initStack is list:
+			self.wrkStack.extend(initStack)
+		if initCmd.strip() != "":
+			self.enqueueCmd(initCmd)
 		try:
 			cont = True
 			cont = self.run() # process initial commands
 			while cont:
-				i = input(f"({self.currentObject.__name__}) > ")
+				i = input(self.printPrompt())
 				self.enqueueCmd(i)
-				cont = self.run()
+				try:
+					cont = self.run()
+				except Exception as e:
+					print(e)
 		except KeyboardInterrupt:
 			print()
 		return self
