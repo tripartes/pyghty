@@ -1,6 +1,6 @@
 import unittest
 
-from query_test import *
+from results_test import *
 from queries_tests import *
 from dispatcher_tests import *
 

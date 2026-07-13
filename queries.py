@@ -12,13 +12,29 @@ QryList(obj)
 
 from collections import namedtuple
 from sys import modules
-from query import Query, saveResults
+from results import ResultsTable, ResultsText
+
+def rowtype(rtname, rtcolumns):
+	"""Creates a new namedtuple and passes it to the function.
+
+	The namedtuple is saved in rowtype attribute of the function object.
+	"""
+
+	rt = namedtuple(rtname, rtcolumns)
+	def _rowtype(func):
+		func.rowtype = rt
+		return func
+	return _rowtype
+
 
 def getGlobalNamespace():
 	"""Grabs the most global global namespace, ie. that of the __main__ module."""
 
 	return vars(modules['__main__'])
 
+class Query:
+	def __init__():
+		pass
 
 class QrySubclasses(Query):
 	"""Returns all direct subclasses of the root object."""
@@ -32,7 +48,6 @@ class QrySubclasses(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns all direct subclasses of the root object."""
 
@@ -67,7 +82,6 @@ class QryAllSubclasses(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns a recursivelly built list of all subclasses of given root object."""
 
@@ -104,7 +118,6 @@ class QryGlobals(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root = None):
 		"""Returns all names present in THE global namespace. Ignores root parameter."""
 
@@ -113,7 +126,7 @@ class QryGlobals(Query):
 		return [self.rowType(k, v, type(v)) for k, v in root.items()]
 
 
-class QryLoadedModules(Query):
+class _QryLoadedModules(Query):
 	"""Returns all loaded modules as visible in sys.modules. Ignores root parameter."""
 
 	rowType = namedtuple('RowModules',
@@ -125,7 +138,6 @@ class QryLoadedModules(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root = None):
 		"""Returns all names present in THE global namespace."""
 
@@ -147,7 +159,6 @@ class QryInstanceAttrs(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns keys and values stored in a dictionary, including their classes."""
 
@@ -172,7 +183,6 @@ class QryMroAttrs(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns keys and values stored in a dictionary, including their classes."""
 
@@ -205,7 +215,6 @@ class QryDict(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns keys andvalues stored in a dictionary, including their classes."""
 
@@ -224,10 +233,50 @@ class QryList(Query):
 		super().__init__()
 		self.run(root)
 
-	@saveResults
 	def run(self, root):
 		"""Returns keys and values stored in a list, tuple etc., including their classes."""
 
 		self.root = root
 		return [self.rowType(i, type(i)) for i in root]
 
+
+QryLoadedModulesRowType = namedtuple('RowModules',
+	("ModuleName", "ModuleObject", "ModuleDictSize"))
+
+@rowtype('RowModules', ("ModuleName", "ModuleObject", "ModuleDictSize"))
+def qryLoadedModules():
+	"""Returns all loaded modules as visible in sys.modules."""
+
+	from sys import modules as m
+	return ResultsTable(
+		QryLoadedModulesRowType,
+		0, (1,),
+		m,
+		[QryLoadedModulesRowType(k, v, type(v)) for k, v in m.items()]
+	)
+
+def qryDocString(o):
+	"""Returns object's docstring, if available."""
+
+	return ResultsText(
+		o,
+		o.__doc__
+	)
+
+def qrySourceCode(o):
+	"""Returns object's source code, if available."""
+
+	from inspect import getsource
+	return ResultsText(
+		o,
+		getsource(o)
+	)
+
+def qryDisassembly(o):
+	"""Returns object's disassembled bytecode as text, if available."""
+
+	from dis import dis
+	return ResultsText(
+		o,
+		dis(o)
+	)

@@ -7,7 +7,7 @@ ResultsText
 """
 
 class ResultsTable:
-	"""'Represents a table and the function ("query") that produced it.
+	"""Represents a table and the function ("query") that produced it.
 
 	Should be used like an immutable list but can be refreshed using the
 	run() method, possibly supplying a new root object for the query.
@@ -27,9 +27,9 @@ class ResultsTable:
 	- refresh() - reruns the associated query function
 	"""
 
-	def __init__(self, rowType, colNames, colObjects,
+	def __init__(self, rowtype, colNames, colObjects,
 	root, resultsList):
-		self.rowType = rowType
+		self.rowtype = rowtype
 		self.colNames = colNames
 		self.colObjects = colObjects
 		self.root = root
@@ -44,9 +44,18 @@ class ResultsTable:
 	def __iter__(self):
 		return iter(self.results)
 
+	def print(self):
+		"""Print the contents to the console."""
+
+		print(" ** ".join(self.rowType))
+		i = 0
+		for ln in self.results:
+			print(f"{str(i)}: {' '.join(str(o) for o in ln)}")
+			i += 1
+
 
 class ResultsText:
-	"""'Represents a multiline text and the query that produced it.
+	"""Represents a multiline text and the query that produced it.
 
 	Should be used like an immutable string but can be refreshed using the
 	run() method, possibly supplying a new root object for the query.
@@ -66,8 +75,7 @@ class ResultsText:
 	- refresh() - reruns the associated query function
 	"""
 
-	def __init__(self, rowType, colNames, colObjects,
-	root, resultsText):
+	def __init__(self, root, resultsText):
 		self.root = root
 		self.results = resultsText
 
@@ -82,3 +90,8 @@ class ResultsText:
 
 	def __str__(self):
 		return self.results
+
+	def print(self):
+		"""Print the contents to the console."""
+
+		print(self.results)
