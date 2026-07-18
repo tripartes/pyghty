@@ -14,9 +14,14 @@ class StringBuilder:
 	def add(self, s = ''):
 		"""Append a new string to the string builder."""
 
-		if type(s) is list:
-			self.strList.extend(s)
-		else:
+		if type(s) is list: # TODO iterable
+			if self.ignoreEmpty:
+				for i in s:
+					if i != '':
+						self.strList.append(i)
+			else:
+				self.strList.extend(s)
+		else: # single value
 			if self.ignoreEmpty and s == '':
 				return self
 			self.strList.append(s)
