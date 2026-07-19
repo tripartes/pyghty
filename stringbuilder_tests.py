@@ -21,6 +21,7 @@ class Test_000StringBuilderDefaults(unittest.TestCase):
 		s = sb.build()
 		self.assertEqual(s, 'AaaBbb')
 
+
 # helper functions
 
 def sbAddOne(ignoreEmpty, sep, s):
@@ -108,7 +109,7 @@ class Test_10HtmlStringBuilderBasics(unittest.TestCase):
 class Test_15HtmlStringBuilderTables(unittest.TestCase):
 	def test_EmptyRow(self):
 		sb = HtmlStringBuilder()
-		sb.tableRow([])
+		sb.table_row([])
 		s = sb.build()
 		self.assertEqual(s, '')
 
