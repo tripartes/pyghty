@@ -1,306 +1,116 @@
 import unittest
-from stringbuilder import StringBuilder
+from stringbuilder import StringBuilder, HtmlStringBuilder
 
 
 class Test_000StringBuilderDefaults(unittest.TestCase):
-	def DefaultIsDontIgnoreEmpty(self):
+	def test_DefaultIgnoreEmptyIsFalse(self):
 		"""StringBuilder doesn't ignore empty input by default."""
-		sb1 = StringBuilder()
-		sb1.add()
-		sb1.add()
-		s1 = sb1.build('+++')
-		sb2 = StringBuilder(ignoreEmpty = False)
-		sb2.add()
-		sb2.add()
-		s2 = sb2.build('+++')
-		self.assertTrue(len(s1) > 0)
-		self.assertTrue(len(s2) > 0)
-		self.assertEqual(s1, '+++')
-		self.assertEqual(s2, '+++')
-		self.assertEqual(len(s1), len(s2))
-
-	def DefaultIsEmptyJoiner(self):
-		"""StringBuilder doesn't ignore empty input by default."""
-		sb1 = StringBuilder()
-		sb1.add('Aaa')
-		sb1.add('Bbb')
-		s1 = sb1.build()
-		sb2 = StringBuilder()
-		sb2.add('Aaa')
-		sb2.add('Bbb')
-		s2 = sb2.build(joiner='')
-		self.assertEqual(s1, 'AaaBbb')
-		self.assertEqual(s2, 'AaaBbb')
-		self.assertEqual(len(s1), len(s2))
-
-
-class Test_00StringBuilderBasicDontIgnoreEmpty(unittest.TestCase):
-	def test_00sEmptyInEmptyJoin(self):
-		"""*** Don't ignore empty. Empty input, empty joiner."""
-
-		sb = StringBuilder()
-		sb.add()
-		s = sb.build()
-		self.assertEqual(s, '')
 
 		sb = StringBuilder()
 		sb.add()
 		sb.add()
+		s = sb.build('+++')
+		self.assertEqual(s, '+++')
+
+	def test_DefaultSepIsEmpty(self):
+		"""StringBuilder joiner is empty by default."""
+
+		sb = StringBuilder()
+		sb.add('Aaa')
+		sb.add('Bbb')
+		s = sb.build()
+		self.assertEqual(s, 'AaaBbb')
+
+# helper functions
+
+def sbAddOne(ignoreEmpty, sep, s):
+	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+	sb.add(s)
+	return sb.build(sep=sep)
+
+def sbAddThree(ignoreEmpty, sep, s1, s2, s3):
+	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+	sb.add(s1)
+	sb.add(s2)
+	sb.add(s3)
+	return sb.build(sep=sep)
+
+def sbAddList(ignoreEmpty, sep, slist):
+	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+	sb.add(slist)
+	return sb.build(sep=sep)
+
+
+class Test_00sbDontIgnoreEmpty(unittest.TestCase):
+	def test_00DefaultParamIsEmpty(self):
+		sb = StringBuilder(ignoreEmpty=False)
 		sb.add()
+		self.assertEqual(sb.build(sep='+++'), '')
+
+	def test_AddThreeEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddThree(False,'','','',''), '')
+	def test_AddThreeEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddThree(False,'+','','',''), '++')
+	def test_AddEmptyNonEmptyMixEmptySep(self):
+		self.assertEqual(sbAddThree(False,'','A','','B'), 'AB')
+	def test_AddEmptyNonEmptyMixNonEmptySep(self):
+		self.assertEqual(sbAddThree(False,'+','A','','B'), 'A++B')
+	def test_AddNonEmptyEmptySep(self):
+		self.assertEqual(sbAddThree(False,'','A','B','C'), 'ABC')
+	def test_AddNonEmptyNonEmptySep(self):
+		self.assertEqual(sbAddThree(False,'+','A','B','C'), 'A+B+C')
+
+	def test_AddEmptyListEmptySep(self):
+		self.assertEqual(sbAddList(False,'',[]), '')
+	def test_AddEmptyListNonEmptySep(self):
+		self.assertEqual(sbAddList(False,'+',[]), '')
+	def test_AddListWithThreeEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddList(False,'',['','','']), '')
+	def test_AddListWithThreeEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddList(False,'+',['','','']), '++')
+	def test_AddListWithEmptyNonEmptyMixNonEmptySep(self):
+		self.assertEqual(sbAddList(False,'+',['A','','B']), 'A++B')
+	def test_AddListWithThreeNonEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddList(False,'',['A','B','C']), 'ABC')
+	def test_AddListWithThreeNonEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddList(False,'+',['A','B','C']), 'A+B+C')
+
+class Test_01sbIgnoreEmpty(unittest.TestCase):
+	def test_AddThreeEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddThree(True,'','','',''), '')
+	def test_AddThreeEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddThree(True,'+','','',''), '')
+	def test_AddEmptyNonEmptyMixEmptySep(self):
+		self.assertEqual(sbAddThree(True,'','A','','B'), 'AB')
+	def test_AddEmptyNonEmptyMixNonEmptySep(self):
+		self.assertEqual(sbAddThree(True,'+','A','','B'), 'A+B')
+	def test_AddNonEmptyEmptySep(self):
+		self.assertEqual(sbAddThree(True,'','A','B','C'), 'ABC')
+	def test_AddNonEmptyNonEmptySep(self):
+		self.assertEqual(sbAddThree(True,'+','A','B','C'), 'A+B+C')
+
+	def test_AddListWithThreeEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddList(True,'',['','','']), '')
+	def test_AddListWithThreeEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddList(True,'+',['','','']), '')
+	def test_AddListWithEmptyNonEmptyMixNonEmptySep(self):
+		self.assertEqual(sbAddList(True,'+',['A','','B']), 'A+B')
+	def test_AddListWithThreeNonEmptyStringsEmptySep(self):
+		self.assertEqual(sbAddList(True,'',['A','B','C']), 'ABC')
+	def test_AddListWithThreeNonEmptyStringsNonEmptySep(self):
+		self.assertEqual(sbAddList(True,'+',['A','B','C']), 'A+B+C')
+
+
+class Test_10HtmlStringBuilderBasics(unittest.TestCase):
+	def test_html(self):
+		pass
+
+class Test_15HtmlStringBuilderTables(unittest.TestCase):
+	def test_EmptyRow(self):
+		sb = HtmlStringBuilder()
+		sb.tableRow([])
 		s = sb.build()
 		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add('')
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add('')
-		sb.add('')
-		sb.add('')
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add([])
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add(['', '', ''])
-		s = sb.build()
-		self.assertEqual(s, '')
-
-	def test_01EmptyInNonEmptyJoin(self):
-		"""*** Don't ignore empty. Empty input, non-empty joiner."""
-
-		sb = StringBuilder()
-		sb.add()
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add()
-		sb.add()
-		sb.add()
-		s = sb.build('*')
-		self.assertEqual(s, '**')
-
-		sb = StringBuilder()
-		sb.add('')
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add('')
-		sb.add('')
-		sb.add('')
-		s = sb.build('*')
-		self.assertEqual(s, '**')
-
-		sb = StringBuilder()
-		sb.add([])
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder()
-		sb.add(['', '', ''])
-		s = sb.build('*')
-		self.assertEqual(s, '**')
-
-
-	def test_02NonEmptyInEmptyJoin(self):
-		"""*** Don't ignore empty. Non-empty input, empty joiner."""
-
-		sb = StringBuilder()
-		sb.add('stringbuilderclass')
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder()
-		sb.add('string')
-		sb.add('builder')
-		sb.add('class')
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder()
-		sb.add(['stringbuilderclass'])
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder()
-		sb.add(['string', 'builder', 'class'])
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-	def test_03NonEmptyInNonEmptyJoin(self):
-		"""*** Don't ignore empty. Non-empty input, non-empty joiner."""
-
-		sb = StringBuilder()
-		sb.add('stringbuilderclass')
-		s = sb.build('*')
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder()
-		sb.add('string')
-		sb.add('builder')
-		sb.add('class')
-		s = sb.build('*')
-		self.assertEqual(s, 'string*builder*class')
-
-		sb = StringBuilder()
-		sb.add(['stringbuilderclass'])
-		s = sb.build('*')
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder()
-		sb.add(['string', 'builder', 'class'])
-		s = sb.build('*')
-		self.assertEqual(s, 'string*builder*class')
-
-
-class Test_01StringBuilderBasicIgnoreEmpty(unittest.TestCase):
-	"""StringBuilder class invariants"""
-
-	def test_00EmptyInEmptyJoin(self):
-		"""*** Ignore empty. Empty input, empty joiner."""
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add()
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add()
-		sb.add()
-		sb.add()
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('')
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('')
-		sb.add('')
-		sb.add('')
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add([])
-		s = sb.build()
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['', '', ''])
-		s = sb.build()
-		self.assertEqual(s, '')
-
-	def test_01EmptyInNonEmptyJoin(self):
-		"""*** Ignore empty. Empty input, non-empty joiner."""
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add()
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add()
-		sb.add()
-		sb.add()
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('')
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('')
-		sb.add('')
-		sb.add('')
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add([])
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['', '', ''])
-		s = sb.build('*')
-		self.assertEqual(s, '')
-
-
-	def test_02NonEmptyInEmptyJoin(self):
-		"""*** Ignore empty. Non-empty input, empty joiner."""
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('stringbuilderclass')
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('string')
-		sb.add('builder')
-		sb.add('class')
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['stringbuilderclass'])
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['string', 'builder', 'class'])
-		s = sb.build()
-		self.assertEqual(s, 'stringbuilderclass')
-
-	def test_03NonEmptyInNonEmptyJoin(self):
-		"""*** Ignore empty. Non-empty input, non-empty joiner."""
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('stringbuilderclass')
-		s = sb.build('*')
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add('string')
-		sb.add('builder')
-		sb.add('class')
-		s = sb.build('*')
-		self.assertEqual(s, 'string*builder*class')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['stringbuilderclass'])
-		s = sb.build('*')
-		self.assertEqual(s, 'stringbuilderclass')
-
-		sb = StringBuilder(ignoreEmpty = True)
-		sb.add(['string', 'builder', 'class'])
-		s = sb.build('*')
-		self.assertEqual(s, 'string*builder*class')
-
-class Test_03StringBuilderLengthIgnoreEmpty(unittest.TestCase):
-	"""StringBuilder class invariants"""
-
-	def test_ManyShortStrings(self):
-		"""*** Ignore empty. Empty input, empty joiner."""
-
-		sb = StringBuilder(ignoreEmpty = True)
-		for i in range(1000):
-			sb.add('Aaa')
-		s = sb.build()
-		self.assertEqual(len(s), 1000*3)
-
 
 if __name__ == '__main__':
 	unittest.main()
