@@ -6,6 +6,8 @@ ResultsTable
 ResultsText
 """
 
+from stringbuilder import HtmlStringBuilder
+
 class ResultsTable:
 	"""Represents a table and the function ("query") that produced it.
 
@@ -47,12 +49,25 @@ class ResultsTable:
 	def print(self):
 		"""Print the contents to the console."""
 
-		print(" ** ".join(self.rowType))
+		print("RowId ** " + " ** ".join(self.rowtype._fields))
 		i = 0
 		for ln in self.results:
 			print(f"{str(i)}: {' '.join(str(o) for o in ln)}")
 			i += 1
 
+	def as_html(self):
+		"""Print the contents to an HTML string."""
+
+		sb = HtmlStringBuilder()
+		sb.table()
+		# sb.theader(self.colNames)
+		# sb.close_tags_upto('theader')
+		# sb.table_row()
+		sb.tbody()
+		for row in self.results:
+			sb.table_row(row)
+		sb.close_tags_upto('table')
+		return sb.build('\n')
 
 class ResultsText:
 	"""Represents a multiline text and the query that produced it.

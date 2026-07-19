@@ -1,3 +1,6 @@
+"""Bordel a zbytky"""
+
+
 import subprocess
 
 typeAbbrevs = {
