@@ -10,7 +10,7 @@ data and container objects and more.
 - moldable IDEs concept (based on Smalltalk, anyway)
 - Quake and Quake ][ integrated console (my OG eye-opener regards REPL-based coding)
 - static class and object browsers (Delphi, Visual Studio, Java IDEs etc.)
-- remote debuggers & and DAP (Debugger Adapter Protocol)
+- remote debuggers and DAP (Debugger Adapter Protocol)
 - fzf (as a general "live filtering" tool)
 - 2-pane file "commanders" (Norton, Volkov, Midnight)
 
