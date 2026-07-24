@@ -7,6 +7,7 @@ ResultsText
 """
 
 from stringbuilder import HtmlStringBuilder
+import html
 
 class ResultsTable:
 	"""Represents a table and the function ("query") that produced it.
@@ -26,7 +27,8 @@ class ResultsTable:
 
 	Instance methods
 	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
-	- refresh() - reruns the associated query function
+	- print() - prints contents to the console
+	- as_html() - renders the contents as an HTML string
 	"""
 
 	def __init__(self, rowtype, colNames, colObjects,
@@ -87,7 +89,8 @@ class ResultsText:
 
 	Instance methods
 	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
-	- refresh() - reruns the associated query function
+	- print() - prints contents to the console
+	- as_html() - renders the contents as an HTML string
 	"""
 
 	def __init__(self, root, resultsText):
@@ -110,3 +113,9 @@ class ResultsText:
 		"""Print the contents to the console."""
 
 		print(self.results)
+
+	def as_html(self):
+		"""Print the contents to an HTML string."""
+
+		sb = HtmlStringBuilder()
+		return sb.pre(html.escape(self.results)).build('\n')

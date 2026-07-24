@@ -134,6 +134,8 @@ class HtmlStringBuilder(StringBuilder):
 		return self.tag('h6', id, contents, attrs)
 	def p(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('p', id, contents, attrs)
+	def pre(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
+		return self.tag('pre', id, contents, attrs)
 
 	# table tags
 	def table(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
