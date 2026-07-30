@@ -11,8 +11,12 @@ QryList(obj)
 """
 
 from collections import namedtuple
-from sys import modules
 from results import ResultsTable, ResultsText
+
+from sys import modules
+from inspect import getsource
+from dis import dis
+
 
 def rowtype(rtname, rtcolumns):
 	"""Creates a new namedtuple and passes it to the function.
@@ -141,8 +145,7 @@ class _QryLoadedModules(Query):
 	def run(self, root = None):
 		"""Returns all names present in THE global namespace."""
 
-		from sys import modules as m
-		root = m
+		root = modules
 		self.root = root
 		return [self.rowType(k, v, type(v)) for k, v in root.items()]
 
@@ -247,15 +250,14 @@ QryLoadedModulesRowType = namedtuple('RowModules',
 def qryLoadedModules():
 	"""Returns all loaded modules as visible in sys.modules."""
 
-	from sys import modules as m
 	return ResultsTable(
 		QryLoadedModulesRowType,
 		0, (1,),
-		m,
-		[QryLoadedModulesRowType(k, v, type(v)) for k, v in m.items()]
+		modules,
+		[QryLoadedModulesRowType(k, v, type(v)) for k, v in modules.items()]
 	)
 
-def qryDocString(o):
+def qryDocString(o) -> str:
 	"""Returns object's docstring, if available."""
 
 	return ResultsText(
@@ -263,19 +265,17 @@ def qryDocString(o):
 		o.__doc__
 	)
 
-def qrySourceCode(o):
+def qrySourceCode(o) -> str:
 	"""Returns object's source code, if available."""
 
-	from inspect import getsource
 	return ResultsText(
 		o,
 		getsource(o)
 	)
 
-def qryDisassembly(o):
+def qryDisassembly(o) -> str:
 	"""Returns object's disassembled bytecode as text, if available."""
 
-	from dis import dis
 	return ResultsText(
 		o,
 		dis(o)
