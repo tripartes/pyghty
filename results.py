@@ -9,6 +9,8 @@ ResultsText
 from stringbuilder import HtmlStringBuilder
 import html
 
+import sys
+
 class ResultsTable:
 	"""Represents a table and the function ("query") that produced it.
 
@@ -33,8 +35,8 @@ class ResultsTable:
 
 	def __init__(self, rowtype, col_names, col_objects, root, contents_list = None):
 		self.rowtype = rowtype
-		self.colNames = col_names
-		self.colObjects = col_objects
+		self.col_names = col_names
+		self.col_objects = col_objects
 		self.root = root
 		self.contents = [] if contents_list is None else contents_list
 
@@ -65,12 +67,7 @@ class ResultsTable:
 		"""Print the contents to an HTML string."""
 
 		sb = HtmlStringBuilder()
-		sb.table()
-		sb.theader(self.colNames)
-		sb.tbody()
-		for row in self.contents:
-			sb.table_row(row)
-		sb.close_tags_upto('table')
+		sb.simple_table(self.col_names, self.contents)
 		return sb.build('\n')
 
 class ResultsText:

@@ -252,7 +252,7 @@ def qryLoadedModules():
 
 	return ResultsTable(
 		QryLoadedModulesRowType,
-		0, (1,),
+		("ModuleName", "ModuleObject", "ModuleDictSize"), (1,),
 		modules,
 		[QryLoadedModulesRowType(k, v, type(v)) for k, v in modules.items()]
 	)

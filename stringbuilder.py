@@ -143,23 +143,52 @@ class HtmlStringBuilder(StringBuilder):
 	# table tags
 	def table(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('table', id, contents, attrs)
-	def theader(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
-		return self.tag('theader', id, contents, attrs)
+	def thead(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
+		return self.tag('thead', id, contents, attrs)
 	def tbody(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('tbody', id, contents, attrs)
+	def th(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
+		return self.tag('th', id, contents, attrs)
 	def tr(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('tr', id, contents, attrs)
 	def td(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('td', id, contents, attrs)
 
 	# convenience wrappers
+	def table_header(self, headers: list[any]) -> HtmlStringBuilder:
+		"""Builds a basic table header."""
+
+		if len(headers) == 0:
+			return self
+		self.thead()
+		# add the whole row as a single item so it could be printed
+		# on a single line when building the final HTML output
+		header_row = HtmlStringBuilder()
+		for cell in headers:
+			header_row.th(contents = html.escape(str(cell)))
+		self.tr(contents=header_row.build())
+		self.close_tags_upto('thead')
+		return self
+
 	def table_row(self, row: list[any]) -> HtmlStringBuilder:
+		"""Builds a single table row out of a list of cell values."""
+
 		if len(row) == 0:
 			return self
 		# add the whole row as a single item so it could be printed
 		# on a single line when building the final HTML output
-		sb = HtmlStringBuilder()
+		row_cells = HtmlStringBuilder()
 		for cell in row:
-			sb.td(contents = html.escape(str(cell)))
-		self.tr(contents=sb.build())
+			row_cells.td(contents = html.escape(str(cell)))
+		self.tr(contents=row_cells.build())
+		return self
+
+	def simple_table(self, headers, rows):
+		"""Builds a simple table. Assumes headers and individual rows match in length."""
+
+		self.table()
+		self.table_header(headers)
+		for row in rows:
+			self.table_row(row)
+		self.close_tags_upto('table')
 		return self
