@@ -9,8 +9,6 @@ ResultsText
 from stringbuilder import HtmlStringBuilder
 import html
 
-import sys
-
 class ResultsTable:
 	"""Represents a table and the function ("query") that produced it.
 
@@ -29,6 +27,7 @@ class ResultsTable:
 
 	Instance methods
 	- standard Iterable protocol (__len__(), __getitem__(), __iter__())
+	- sort() - sorts the contents using default sort order (tuple, asc)
 	- print() - prints contents to the console
 	- as_html() - renders the contents as an HTML string
 	"""
@@ -49,6 +48,12 @@ class ResultsTable:
 	def __iter__(self):
 		return iter(self.contents)
 
+	def sort(self):
+		"""Sorts the contents."""
+
+		self.contents.sort()
+		return self
+
 	def print(self):
 		"""Print the contents to the console."""
 
@@ -57,11 +62,6 @@ class ResultsTable:
 		for ln in self.contents:
 			print(f"{str(i)}: {' '.join(str(o) for o in ln)}")
 			i += 1
-
-	def sort(self):
-		"""Sorts the contents."""
-		self.contents.sort()
-		return self
 
 	def as_html(self):
 		"""Print the contents to an HTML string."""
