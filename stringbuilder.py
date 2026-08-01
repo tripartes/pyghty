@@ -15,24 +15,24 @@ class StringBuilder:
 	collected strings together.
 	"""
 
-	def __init__(self, ignoreEmpty: bool = False) -> None:
-		self.ignoreEmpty = ignoreEmpty
-		self.strList = []
+	def __init__(self, ignore_empty: bool = False) -> None:
+		self.ignore_empty = ignore_empty
+		self.strings = []
 
 	def add(self, s: str | list[str] = '') -> StringBuilder:
 		"""Append a new string to the string builder."""
 
 		if type(s) is list: # TODO iterable
-			if self.ignoreEmpty:
+			if self.ignore_empty:
 				for i in s:
 					if i != '':
-						self.strList.append(i)
+						self.strings.append(i)
 			else:
-				self.strList.extend(s)
+				self.strings.extend(s)
 		else: # single value
-			if self.ignoreEmpty and s == '':
+			if self.ignore_empty and s == '':
 				return self
-			self.strList.append(s)
+			self.strings.append(s)
 		return self
 
 	def build(self, sep: str = "") -> StringBuilder:
@@ -41,29 +41,30 @@ class StringBuilder:
 		Doesn't modify the original StringBuilder object or its contents.
 		"""
 
-		return sep.join(self.strList)
+		return sep.join(self.strings)
 
 
 	def peek(self) -> str:
 		"""Returns the latest added string, mostly for debugging and testing."""
 
-		return self.strList[len(self.strList)-1] if len(self.strList) > 0 else ''
+		return self.strings[len(self.strings)-1] if len(self.strings) > 0 else ''
 
 class HtmlStringBuilder(StringBuilder):
 	def __init__(self) -> None:
-		super().__init__(ignoreEmpty = True)
+		super().__init__(ignore_empty = True)
 		self.open_tags = [] # stack of open tags
 
-	def curNestLvl(self) -> int:
+	def cur_nest_lvl(self) -> int:
+		"""Returns how many tags are currently open."""
 		return len(self.open_tags)
 
 	def close_tags(self, lvl: int = -1) -> HtmlStringBuilder:
-		"""Close up to <lvl> of tags."""
+		"""Close up to <lvl> of tags, or all open tags if <lvl> is not specified."""
 
-		i = lvl if lvl >= 0 else len(self.open_tags)
-		while len(self.open_tags) > 0 and i > 0:
+		tags_to_close = lvl if lvl >= 0 else len(self.open_tags)
+		while len(self.open_tags) > 0 and tags_to_close > 0:
 			self.add(self.open_tags.pop())
-			i -= 1
+			tags_to_close -= 1
 		return self
 
 	def close_tags_upto(self, tag: str) -> HtmlStringBuilder:
@@ -78,7 +79,7 @@ class HtmlStringBuilder(StringBuilder):
 		return self
 
 	def _pr_id(self, id: str | None = None) -> str:
-		return '' if id is None else f" id='{id}' "
+		return '' if id is None else f" id='{id}'"
 	def _pr_attribs(self, attrs: dict[str, str]) -> str:
 		return ' '.join([f"{k}='{v}'" for k,v in attrs.items()])
 
@@ -116,6 +117,8 @@ class HtmlStringBuilder(StringBuilder):
 		return self.tag('html', id, contents, attrs)
 	def header(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('header', id, contents, attrs)
+	def title(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
+		return self.tag('title', id, contents, attrs)
 	def body(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> HtmlStringBuilder:
 		return self.tag('body', id, contents, attrs)
 

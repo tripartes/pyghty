@@ -24,27 +24,27 @@ class Test_000StringBuilderDefaults(unittest.TestCase):
 
 # helper functions
 
-def sbAddOne(ignoreEmpty, sep, s):
-	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+def sbAddOne(ignore_empty, sep, s):
+	sb = StringBuilder(ignore_empty=ignore_empty)
 	sb.add(s)
 	return sb.build(sep=sep)
 
-def sbAddThree(ignoreEmpty, sep, s1, s2, s3):
-	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+def sbAddThree(ignore_empty, sep, s1, s2, s3):
+	sb = StringBuilder(ignore_empty=ignore_empty)
 	sb.add(s1)
 	sb.add(s2)
 	sb.add(s3)
 	return sb.build(sep=sep)
 
-def sbAddList(ignoreEmpty, sep, slist):
-	sb = StringBuilder(ignoreEmpty=ignoreEmpty)
+def sbAddList(ignore_empty, sep, slist):
+	sb = StringBuilder(ignore_empty=ignore_empty)
 	sb.add(slist)
 	return sb.build(sep=sep)
 
 
 class Test_00sbDontIgnoreEmpty(unittest.TestCase):
 	def test_00DefaultParamIsEmpty(self):
-		sb = StringBuilder(ignoreEmpty=False)
+		sb = StringBuilder(ignore_empty=False)
 		sb.add()
 		self.assertEqual(sb.build(sep='+++'), '')
 

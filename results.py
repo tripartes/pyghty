@@ -31,40 +31,42 @@ class ResultsTable:
 	- as_html() - renders the contents as an HTML string
 	"""
 
-	def __init__(self, rowtype, colNames, colObjects,
-	root, resultsList):
+	def __init__(self, rowtype, col_names, col_objects, root, contents_list = None):
 		self.rowtype = rowtype
-		self.colNames = colNames
-		self.colObjects = colObjects
+		self.colNames = col_names
+		self.colObjects = col_objects
 		self.root = root
-		self.results = resultsList
+		self.contents = [] if contents_list is None else contents_list
 
 	def __len__(self):
-		return len(self.results)
+		return len(self.contents)
 
 	def __getitem__(self, i):
-		return self.results[i]
+		return self.contents[i]
 
 	def __iter__(self):
-		return iter(self.results)
+		return iter(self.contents)
 
 	def print(self):
 		"""Print the contents to the console."""
 
 		print("RowId ** " + " ** ".join(self.rowtype._fields))
 		i = 0
-		for ln in self.results:
+		for ln in self.contents:
 			print(f"{str(i)}: {' '.join(str(o) for o in ln)}")
 			i += 1
+
+	def sort(self):
+		"""Sorts the contents."""
+		self.contents.sort()
+		return self
 
 	def as_html(self):
 		"""Print the contents to an HTML string."""
 
 		sb = HtmlStringBuilder()
 		sb.table()
-		# sb.theader(self.colNames)
-		# sb.close_tags_upto('theader')
-		# sb.table_row()
+		sb.theader(self.colNames)
 		sb.tbody()
 		for row in self.results:
 			sb.table_row(row)
@@ -93,29 +95,29 @@ class ResultsText:
 	- as_html() - renders the contents as an HTML string
 	"""
 
-	def __init__(self, root, resultsText):
+	def __init__(self, root, contents_text):
 		self.root = root
-		self.results = resultsText
+		self.contents = contents_text
 
 	def __len__(self):
-		return len(self.results)
+		return len(self.contents)
 
 	def __getitem__(self, i):
-		return self.results[i]
+		return self.contents[i]
 
 	def __iter__(self):
-		return iter(self.results)
+		return iter(self.contents)
 
 	def __str__(self):
-		return self.results
+		return self.contents
 
 	def print(self):
 		"""Print the contents to the console."""
 
-		print(self.results)
+		print(self.contents)
 
 	def as_html(self):
 		"""Print the contents to an HTML string."""
 
 		sb = HtmlStringBuilder()
-		return sb.pre(html.escape(self.results)).build('\n')
+		return sb.pre(html.escape(self.contents)).build('\n')

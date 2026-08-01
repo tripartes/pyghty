@@ -10,7 +10,7 @@ class TestResultsCanBeCreated(unittest.TestCase):
 		return self.assertEqual(len(r),0)
 
 	def test_ResultsTextInit(self):
-		r = results.ResultsText(None, (), (), None, "")
+		r = results.ResultsText(None, "")
 		return self.assertEqual(len(r),0)
 
 if __name__ == '__main__':
