@@ -68,7 +68,7 @@ class ResultsTable:
 		sb.table()
 		sb.theader(self.colNames)
 		sb.tbody()
-		for row in self.results:
+		for row in self.contents:
 			sb.table_row(row)
 		sb.close_tags_upto('table')
 		return sb.build('\n')
