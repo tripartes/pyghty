@@ -15,6 +15,21 @@ debug = {
 
 # page templates
 
+def simple_page(title, links) -> str:
+	page = pb.PageBuilder()
+
+	page.html()
+	page.header()
+	page.title(contents=title)
+	page.close_tags_upto('header')
+	page.body()
+	for ln in links:
+		page.a(attrs={'href':ln[1]})
+		page.h1(contents=ln[0])
+		page.close_tags(2)
+
+	return page.finish()
+
 def simple_page_with_table(title, table) -> str:
 	page = pb.PageBuilder()
 
@@ -66,14 +81,21 @@ class DispatcherHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
 
 		p = self.path.split("/")[1:]
 		print(f"PATH {p} {type(p)}")
-		if len(p) == 0: # "/index.html"
-			...
-		if self.path == '/debug':
+		if len(p) == 1 and p[0] == '': # "/index.html"
+			self.response_ok_text_html(
+				simple_page("Pyghty Runtime Inspector", [
+					('Modules', '/modules'),
+					('Globals', '/globals'),
+					('Debug', '/debug'),
+					('Quit', '/quit'),
+				])
+			)
+		elif self.path == '/debug':
 			debug['printRequest'] = not debug['printRequest']
-			self.response_ok_text_plain("DEBUG: ", debug['printRequest'])
+			self.response_ok_text_plain(f"DEBUG: {debug['printRequest']}")
 		elif self.path == '/modules':
 			self.response_ok_text_html(
-				simple_page_with_table("MODULES", q.qryLoadedModules())
+				simple_page_with_table("MODULES", q.qryLoadedModules().sort())
 			)
 		elif self.path == '/globals':
 			self.response_ok_text_plain(str(globals()))

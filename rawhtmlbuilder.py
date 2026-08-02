@@ -56,7 +56,7 @@ class RawHtmlBuilder(StringBuilder):
 
 		# TODO selfclosing tags (<tag />)
 		if attrs is not None and len(attrs) > 0:
-			self.add(f'<{tag}{self._pr_id(id)}{self._pr_attribs(attrs)}>')
+			self.add(f'<{tag}{self._pr_id(id)} {self._pr_attribs(attrs)}>')
 		else:
 			self.add(f'<{tag}{self._pr_id(id)}>')
 		if contents is None:
@@ -82,6 +82,9 @@ class RawHtmlBuilder(StringBuilder):
 		return self.tag('title', id, contents, attrs)
 	def body(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> RawHtmlBuilder:
 		return self.tag('body', id, contents, attrs)
+
+	def a(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> RawHtmlBuilder:
+		return self.tag('a', id, contents, attrs)
 
 	# body text tags
 	def h1(self, id: str | None = None, contents: str | None = None, attrs: dict[str, str] | None = None) -> RawHtmlBuilder:
