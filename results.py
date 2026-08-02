@@ -6,7 +6,7 @@ ResultsTable
 ResultsText
 """
 
-from stringbuilder import HtmlStringBuilder
+from pagebuilder import PageBuilder
 import html
 
 class ResultsTable:
@@ -66,9 +66,9 @@ class ResultsTable:
 	def as_html(self):
 		"""Print the contents to an HTML string."""
 
-		sb = HtmlStringBuilder()
-		sb.simple_table(self.col_names, self.contents)
-		return sb.build('\n')
+		out = PageBuilder()
+		out.simple_table(self.col_names, self.contents)
+		return out.build('\n')
 
 class ResultsText:
 	"""Represents a multiline text and the query that produced it.
@@ -116,5 +116,5 @@ class ResultsText:
 	def as_html(self):
 		"""Print the contents to an HTML string."""
 
-		sb = HtmlStringBuilder()
-		return sb.pre(html.escape(self.contents)).build('\n')
+		out = PageBuilder()
+		return out.pre(html.escape(self.contents)).build('\n')

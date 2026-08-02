@@ -1,5 +1,5 @@
 import unittest
-from stringbuilder import StringBuilder, HtmlStringBuilder
+from stringbuilder import StringBuilder
 
 
 class Test_000StringBuilderDefaults(unittest.TestCase):
@@ -101,17 +101,6 @@ class Test_01sbIgnoreEmpty(unittest.TestCase):
 	def test_AddListWithThreeNonEmptyStringsNonEmptySep(self):
 		self.assertEqual(sbAddList(True,'+',['A','B','C']), 'A+B+C')
 
-
-class Test_10HtmlStringBuilderBasics(unittest.TestCase):
-	def test_html(self):
-		pass
-
-class Test_15HtmlStringBuilderTables(unittest.TestCase):
-	def test_EmptyRow(self):
-		sb = HtmlStringBuilder()
-		sb.table_row([])
-		s = sb.build()
-		self.assertEqual(s, '')
 
 if __name__ == '__main__':
 	unittest.main()
