@@ -32,15 +32,27 @@ class DispatcherHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
 	def __init__(self, request, client_address, server):
 		super().__init__(request, client_address, server)
 
-	def response_ok_text_plain(self):
+	def response_err_not_found(self):
+		self.send_response(HTTPStatus.NOT_FOUND)
+		self.end_headers()
+		self.wfile.write('\n\n'.encode('UTF-8'))
+		self.close_connection = True
+
+	def response_ok_text_plain(self, body: str):
 		self.send_response(HTTPStatus.OK)
 		self.send_header("Content-Type", "text/plain")
 		self.end_headers()
+		self.wfile.write(body.encode('UTF-8'))
+		self.wfile.write('\n\n'.encode('UTF-8'))
+		self.close_connection = True
 
-	def response_ok_text_html(self):
+	def response_ok_text_html(self, body: str):
 		self.send_response(HTTPStatus.OK)
 		self.send_header("Content-Type", "text/html")
 		self.end_headers()
+		self.wfile.write(body.encode('UTF-8'))
+		self.wfile.write('\n\n'.encode('UTF-8'))
+		self.close_connection = True
 
 	def do_GET(self):
 		if debug['printRequest']:
@@ -49,10 +61,7 @@ class DispatcherHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
 			print('-'*80)
 
 		if self.path == '/favicon.ico':
-			self.send_response(HTTPStatus.NOT_FOUND)
-			self.end_headers()
-			self.wfile.write('\n\n'.encode('UTF-8'))
-			self.close_connection = True
+			self.response_err_not_found()
 			return
 
 		p = self.path.split("/")[1:]
@@ -60,26 +69,20 @@ class DispatcherHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
 		if len(p) == 0: # "/index.html"
 			...
 		if self.path == '/debug':
-			self.response_ok_text_plain()
 			debug['printRequest'] = not debug['printRequest']
+			self.response_ok_text_plain("DEBUG: ", debug['printRequest'])
 		elif self.path == '/modules':
-			self.response_ok_text_html()
-			self.wfile.write(
+			self.response_ok_text_html(
 				simple_page_with_table("MODULES", q.qryLoadedModules())
-				.encode('UTF-8')
 			)
 		elif self.path == '/globals':
-			self.response_ok_text_plain()
-			self.wfile.write(str(globals()).encode('UTF-8'))
+			self.response_ok_text_plain(str(globals()))
 		elif self.path == '/quit':
-			self.response_ok_text_plain()
-			self.wfile.write("SERVER SHUTDOWN!".encode('UTF-8'))
+			self.response_ok_text_plain("SERVER SHUTDOWN!")
 			self.server.shutdown()
 		else:
-			self.response_ok_text_plain()
-			self.wfile.write(f"{self.command} {self.path}".encode('UTF-8'))
-		self.wfile.write('\n\n'.encode('UTF-8'))
-		self.close_connection = True
+			self.response_ok_text_plain(f"{self.command} {self.path}")
+
 
 class DispatcherHttp():
 	def __init__(self, port):
