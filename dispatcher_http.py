@@ -26,7 +26,7 @@ def simple_page(title, links) -> str:
 	for ln in links:
 		page.a(attrs={'href':ln[1]})
 		page.h1(contents=ln[0])
-		page.close_tags(2)
+		page.close_tags(1)
 
 	return page.finish()
 
@@ -80,7 +80,7 @@ class DispatcherHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
 			return
 
 		p = self.path.split("/")[1:]
-		print(f"PATH {p} {type(p)}")
+		# print(f"PATH {p} {type(p)}")
 		if len(p) == 1 and p[0] == '': # "/index.html"
 			self.response_ok_text_html(
 				simple_page("Pyghty Runtime Inspector", [
